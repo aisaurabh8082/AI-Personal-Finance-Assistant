@@ -1,48 +1,167 @@
-.workspace, .session-state { color: #10253f; overflow-wrap: anywhere }
-.workspace header, .workspace button, .identity { display: flex; align-items: center; gap: 12px }
-.workspace header {
-  justify-content: space-between;
-  padding: 20px max(5%, (100% - 1060px)/2);
-  color: white;
-  background: #0e2748;
-  flex-wrap: wrap;
-}
-.workspace button, .session-state button {
-  color: white;
-  background: #087956;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 18px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.workspace button { background: #ffffff12; border: 1px solid #ffffff66; gap: 8px }
-.workspace button:hover { background: #ffffff24 }
-.workspace main { width: min(90%, 1060px); margin: 8vh auto }
-.identity, .upcoming { color: #52647a }
-.identity > span {
+.workspace {
+  --muted: #58697e;
+  --green: #087956;
+  --gap: clamp(16px, 1.6vw, 26px);
   display: grid;
-  place-items: center;
-  flex: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: #d7f7eb;
-  font-size: 21px;
-  font-weight: 700;
-  color: #056046;
+  grid-template-columns: 248px minmax(0, 1fr);
+  color: #10253f;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-height: 100dvh;
 }
-.workspace h1 { margin: 0 0 6px; color: #10253f; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.04em }
-.workspace h2 { margin-top: 60px; font-size: 19px }
-.upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 18px }
-.upcoming section { background: white; border: 1px solid #dce6ee; border-radius: 16px; padding: 26px; line-height: 1.6 }
-.upcoming svg, .session-state a { color: #087956 }
-.upcoming h3 { margin: 20px 0 6px; color: #10253f }
-.workspace [role=alert] { color: #ae2131 }
-.session-state { min-height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; gap: 16px }
-.session-state :is(h1,p) { margin: 0 }
-@media (max-width: 410px) {
-  .workspace .reg-brand { font-size: 15px; gap: 6px }
-  .workspace button { padding: 10px; font-size: 14px }
+.workspace.compact { grid-template-columns: 78px minmax(0,1fr) }
+.workspace :is(h1,h2,h3,p) { margin: 0 }
+.workspace p, .workspace small { color: var(--muted); line-height: 1.55 }
+.workspace p { margin-top: 5px }
+.workspace button, .workspace a {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: inherit; font: inherit; font-weight: 550; text-decoration: none;
+  border: none; background: transparent; padding: 8px; min-height: 40px;
+  border-radius: 10px; cursor: pointer;
+}
+.workspace button:disabled { cursor: default }
+.workspace :focus-visible { outline: 3px solid #398cda; outline-offset: 2px }
+.workspace button:enabled:hover { background: #eef4f7 }
+.workspace button svg, .finance-nav a svg { width: 20px; height: 20px; flex: none }
+.finance-nav {
+  display: flex; flex-direction: column; position: sticky; top: 0;
+  height: 100dvh; overflow: auto; padding: 20px 16px;
+  background: linear-gradient(165deg,#0e2748,#071930); color: #ccdaea;
+}
+.finance-nav .reg-brand { font-size: 18px; gap: 9px; color: white; padding: 0 4px }
+.finance-nav .reg-brand > svg { flex: none; width: 35px; height: 35px }
+.finance-nav nav { display: grid; gap: 7px; margin: 40px 0 auto; padding-bottom: 28px }
+.workspace .finance-nav :is(nav button,a,aside > button) {
+  justify-content: start; padding: 13px; gap: 11px; text-align: left;
+}
+.finance-nav small, .add small {
+  margin-left: auto; color: inherit; border-radius: 6px; background: #ffffff17;
+  padding: 2px 6px; font-size: 11px;
+}
+.finance-nav a.active { color: white; background: #087956 }
+.workspace .finance-nav button:enabled:hover { background: #ffffff15 }
+.compact > .finance-nav :is(span,small), .workspace .drawer-toggle { display: none }
+.workspace dialog { margin: 0; border: none; padding: 0; width: min(280px,92vw); max-height: 100dvh }
+.workspace dialog::backdrop { background: #07193088 }
+body:has(.workspace dialog[open]) { overflow: hidden }
+.finance-body > header, .welcome, .actions, .period, .panel-heading, .key, .spending, .spending li {
+  display: flex; align-items: center; gap: 12px;
+}
+.finance-body > header {
+  background: white; border-bottom: 1px solid var(--color-border);
+  padding: 12px 3%; min-height: 76px;
+}
+.workspace h1 { font-size: 20px; margin-right: auto; letter-spacing: -.5px }
+.profile { position: relative; border-left: 1px solid var(--color-border); padding-left: 10px }
+.account { display: grid; text-align: left; max-width: 200px }
+.account small { font-weight: 400 }
+.avatar, .tile {
+  display: grid; place-items: center; border-radius: 50%; width: 40px; height: 40px;
+  background: #dbf6eb; color: #086448; font-weight: 700;
+}
+.workspace .dropdown { position: absolute; right: 0; top: 100%; width: 240px; z-index: 3; box-shadow: 0 10px 32px #10253f22 }
+.dropdown button { margin-top: 12px; width: 100% }
+.workspace main { width: min(100%,1540px); padding: 30px 3%; margin: auto; display: grid; grid-template-columns: 100%; gap: var(--gap) }
+.workspace [role=alert] { color: #a22b26 }
+.welcome, .panel-heading { justify-content: space-between; flex-wrap: wrap }
+.welcome { margin-bottom: 5px }
+.workspace h2 { font-size: clamp(24px,2.1vw,34px); letter-spacing: -.045em }
+.actions { flex-wrap: wrap }
+.period { background: white; border-radius: 10px; border: 1px solid #d9e1e9; gap: 0 }
+.period input { width: 148px; font: inherit; color: inherit; border: none; font-weight: 600; background: white }
+.period button:disabled { color: #97a6b8 }
+.workspace .add { background: var(--green); color: white; padding: 10px 14px; min-height: 42px; gap: 7px }
+.workspace .add small { color: white }
+.metrics, .finance-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(4,minmax(0,1fr)) }
+.finance-grid { grid-template-columns: minmax(0,1.45fr) minmax(0,1fr) }
+.panel {
+  padding: var(--gap); background: white; border: 1px solid var(--color-border); border-radius: 17px;
+  box-shadow: 0 3px 10px #10253f05, 0 1px 2px #10253f04;
+}
+.workspace h3 { font-size: 17px; letter-spacing: -.4px }
+.metric { position: relative }
+.metric h3 { font-size: 14px; color: var(--muted); font-weight: 550; letter-spacing: 0; padding-right: 40px }
+.tile { border-radius: 12px }
+.metric .tile { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px }
+.tile svg { width: 21px }
+.metric:first-child .tile { color: #265eb1; background: #eaf2ff }
+.metric:nth-child(3) .tile { color: #bf4826; background: #ffede6 }
+.metric:last-child .tile { color: #7446bc; background: #f2ebff }
+.metric strong { display: inline-block; font-size: 29px; letter-spacing: -1px; margin: 14px 8px 0 0 }
+.key { font-size: 12px; color: var(--muted) }
+.key span::before, .spending i { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #07835f }
+.key span + span::before { background: #e27554 }
+.empty { display: grid; justify-items: center; align-content: center; min-height: 166px; text-align: center }
+.empty .tile { width: 48px; height: 48px; margin-bottom: 12px; border-radius: 16px }
+.empty p, .spending p { font-size: 13px; max-width: 285px }
+.flow .empty, .spending { min-height: 222px }
+.flow .empty {
+  background: repeating-linear-gradient(transparent 0 42px,#edf2f6 42px 43px);
+
+}
+.flow .empty strong, .flow .empty p { background: white; padding-inline: 8px }
+.spending { justify-content: center; gap: 20px; flex-wrap: wrap; text-align: center; padding-top: 12px }
+.spending > div:last-child:not(.ring) { flex: 1 1 120px; max-width: 170px }
+.ring { display: grid; place-items: center }
+.ring > * { grid-area: 1/1 }
+.blank-ring { width: 146px; aspect-ratio: 1; border-radius: 50%; border: 18px solid #edf2f6 }
+.ring strong { display: block; font-size: 22px; max-width: 106px }
+.spending ul { padding: 0; flex: 1 1 130px }
+.spending li { margin: 6px 0; gap: 3px }
+.spending b { margin-left: auto }
+.budget { margin-top: 32px }
+.budget progress { display: block; width: 100%; accent-color: var(--green); margin: 15px 0 }
+.workspace table { width: 100%; text-align: left; border-collapse: collapse; margin-top: 16px; font-size: 13px }
+.workspace :is(td,th) { padding: 10px 4px; border-bottom: 1px solid var(--color-border) }
+@media(max-width:1150px) {
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .finance-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:1000px) {
+  .workspace, .workspace.compact { display: block }
+  .workspace > .finance-nav, .workspace .collapse { display: none }
+  .workspace .drawer-toggle { display: flex }
+}
+@media(max-width:760px) {
+  .finance-grid { grid-template-columns: 100% }
+  .finance-body > header { gap: 2px; min-height: 64px; padding: 6px 3% }
+  .workspace h1 { font-size: 17px }
+  .profile { padding: 0; border: none }
+  .profile > button .account { display: none }
+  .workspace main { padding: 22px 4% }
+  .actions { width: 100%; gap: 8px }
+  .period, .workspace .add { flex: auto; justify-content: space-between }
+  .workspace .add { justify-content: center }
+  .workspace .add small { margin: 0 }
+  .metric .tile { position: static; margin-bottom: 10px }
+  .metric h3 { padding: 0; font-size: 13px }
+  .metric strong { margin-top: 5px; font-size: 24px }
+  .metric small { display: block }
+  .metrics { gap: 10px }
+  .workspace thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden }
+  .workspace tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--color-border) }
+  .workspace td { border: none; padding: 3px }
+  .workspace td:first-child { grid-column: 1/-1; font-weight: bold }
+}
+.workspace .refresh { background: white; border: 1px solid var(--color-border) }
+.workspace .refresh:disabled { opacity: .65 }
+.workspace .panel-heading button { color: var(--muted); font-size: 12px }
+.workspace .INCOME { color: #087956 }
+.workspace .EXPENSE { color: #ac4024 }
+.workspace .panel-heading h3 svg { vertical-align: middle; color: var(--green) }
+.workspace .panel[role=alert] button { margin-top: 12px; color: var(--green); background: #def6ed }
+.dashboard-loading { display: grid; gap: var(--gap) }
+.dashboard-loading .panel { min-height: 240px; background: linear-gradient(105deg, white, #edf2f6, white) }
+.dashboard-loading .metric { min-height: 114px }
+.spending li { text-align: left; gap: 6px; flex-wrap: wrap }
+.spending li svg, .spending i { flex: none }
+.spending li span { flex: 1 1 80px }
+.spending li small { display: block }
+.spending ul, .finance-grid > *, .workspace td { min-width: 0 }
+.workspace table { table-layout: fixed }
+.ring > div:last-child { pointer-events: none; z-index: 1 }
+@media(max-width:760px) {
+  .workspace table, .workspace tbody { display: block }
+  .workspace tr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .workspace .actions .period { flex-basis: 100% }
 }
