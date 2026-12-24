@@ -4,14 +4,19 @@ class HttpError extends Error {
   constructor(
     message: string,
     public readonly statusCode: number,
+    public readonly errors?: Record<string, string[] | undefined>,
   ) {
     super(message);
     this.name = 'HttpError';
   }
 }
 
-export function createHttpError(message: string, statusCode: number): HttpError {
-  return new HttpError(message, statusCode);
+export function createHttpError(
+  message: string,
+  statusCode: number,
+  errors?: Record<string, string[] | undefined>,
+): HttpError {
+  return new HttpError(message, statusCode, errors);
 }
 
 function getErrorStatus(error: unknown): number {
@@ -38,16 +43,17 @@ const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _
   const isServerError = statusCode >= 500;
 
   if (isServerError) {
-    console.error(error);
+    console.error('Unexpected server error');
   }
 
   response.status(statusCode).json({
     status: 'error',
     message: isServerError
       ? 'Internal server error'
-      : error instanceof Error
+      : error instanceof HttpError
         ? error.message
         : 'Request failed',
+    ...(error instanceof HttpError && error.errors ? { errors: error.errors } : {}),
   });
 };
 
