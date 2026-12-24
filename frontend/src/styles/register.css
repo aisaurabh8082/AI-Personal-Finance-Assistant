@@ -132,3 +132,7 @@
   .reg-story ul { display: none }
   .reg-panel { padding: 28px 6% }
 }
+
+.reg-content .auth-note { background: #e5faf2; color: #056046; padding: 12px 16px; border-radius: 10px }
+.forgot { justify-self: end; font-size: 14px; color: var(--muted) }
+.forgot span { background: #eef3f8; padding: 4px 8px; border-radius: 6px; font-size: 12px }

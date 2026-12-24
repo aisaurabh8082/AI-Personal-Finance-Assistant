@@ -26,3 +26,6 @@ Thumbs.db
 # IDE files
 .vscode/
 .idea/
+# Playwright output
+test-results/
+playwright-report/

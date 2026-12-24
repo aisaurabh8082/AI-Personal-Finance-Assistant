@@ -11,7 +11,7 @@ type Props = ComponentProps<'input'> & {
 export function RegistrationField({ label, icon: Icon, error, type, name, ...input }: Props) {
   const [visible, show] = useState(false)
   const secret = type === 'password'
-  const description = [name === 'password' && 'requirements', error && name + '-error']
+  const description = [name === 'password' && input.autoComplete === 'new-password' && 'requirements', error && name + '-error']
     .filter(Boolean).join(' ') || undefined
 
   return <div className="reg-field">

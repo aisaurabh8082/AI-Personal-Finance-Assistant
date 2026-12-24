@@ -1,13 +1,17 @@
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import { config } from './config/env';
+import { protectWrites } from './middleware/csrf';
 import authRouter from './routes/auth.routes';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
 
 const app = express();
 
-app.use(cors({ origin: config.frontendOrigin }));
+app.use(cors({ origin: [config.frontendOrigin], credentials: true }));
+app.use('/api', protectWrites);
+app.use(cookieParser());
 app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);

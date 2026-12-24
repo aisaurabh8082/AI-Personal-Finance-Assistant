@@ -1,0 +1,48 @@
+.workspace, .session-state { color: #10253f; overflow-wrap: anywhere }
+.workspace header, .workspace button, .identity { display: flex; align-items: center; gap: 12px }
+.workspace header {
+  justify-content: space-between;
+  padding: 20px max(5%, (100% - 1060px)/2);
+  color: white;
+  background: #0e2748;
+  flex-wrap: wrap;
+}
+.workspace button, .session-state button {
+  color: white;
+  background: #087956;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.workspace button { background: #ffffff12; border: 1px solid #ffffff66; gap: 8px }
+.workspace button:hover { background: #ffffff24 }
+.workspace main { width: min(90%, 1060px); margin: 8vh auto }
+.identity, .upcoming { color: #52647a }
+.identity > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #d7f7eb;
+  font-size: 21px;
+  font-weight: 700;
+  color: #056046;
+}
+.workspace h1 { margin: 0 0 6px; color: #10253f; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.04em }
+.workspace h2 { margin-top: 60px; font-size: 19px }
+.upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 18px }
+.upcoming section { background: white; border: 1px solid #dce6ee; border-radius: 16px; padding: 26px; line-height: 1.6 }
+.upcoming svg, .session-state a { color: #087956 }
+.upcoming h3 { margin: 20px 0 6px; color: #10253f }
+.workspace [role=alert] { color: #ae2131 }
+.session-state { min-height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; gap: 16px }
+.session-state :is(h1,p) { margin: 0 }
+@media (max-width: 410px) {
+  .workspace .reg-brand { font-size: 15px; gap: 6px }
+  .workspace button { padding: 10px; font-size: 14px }
+}

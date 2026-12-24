@@ -1,0 +1,83 @@
+import { spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { mkdtempSync, rmSync, writeFileSync, unlinkSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const backend = fileURLToPath(new URL('../', import.meta.url))
+const frontend = resolve(backend, '../frontend')
+const bin = process.env.PG_BIN || (process.platform === 'win32'
+  ? 'C:/Program Files/PostgreSQL/19/bin' : '')
+const mode = process.argv[2] ?? 'api'
+const password = randomBytes(32).toString('hex')
+const port = await new Promise((accept, reject) => {
+  const socket = createServer().on('error', reject).listen(0, '127.0.0.1', () => {
+    const { port } = socket.address()
+    socket.close(() => accept(port))
+  })
+})
+
+// Never derive any connection details from the app's .env or libpq defaults.
+const env = { ...process.env }
+for (const key of Object.keys(env)) {
+  if (/^(PG|PRISMA_|DOTENV_|NODE_OPTIONS|DATABASE_URL|JWT_|VITE_)/i.test(key)) delete env[key]
+}
+Object.assign(env, {
+  DATABASE_URL: 'postgresql://auth_test:' + password + '@127.0.0.1:' + port + '/finance_auth_test',
+  JWT_SECRET: randomBytes(32).toString('hex'),
+  JWT_ISSUER: 'finance-test', JWT_AUDIENCE: 'finance-test-api',
+  PORT: '15000',
+  NODE_ENV: mode === 'e2e' ? 'test' : 'production',
+  FRONTEND_ORIGIN: 'http://127.0.0.1:15173',
+  VITE_API_BASE_URL: 'http://127.0.0.1:15000',
+  DOTENV_CONFIG_PATH: join(backend, 'tests', '.env.disabled'),
+})
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    env, cwd: backend, windowsHide: true, stdio: 'inherit', ...options,
+  })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(command + ' failed')
+}
+
+const dir = mkdtempSync(join(backend, 'node_modules', 'auth-pg-'))
+const data = join(dir, 'data')
+const ctl = join(bin, 'pg_ctl')
+let started = false
+try {
+  const pw = join(dir, 'pw')
+  writeFileSync(pw, password, { mode: 0o600 })
+  run(join(bin, 'initdb'), ['-D', data, '-U', 'auth_test', '--auth=scram-sha-256',
+    '--encoding=UTF8', '--locale=C', '--pwfile=' + pw], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+  })
+  unlinkSync(pw)
+  run(ctl, ['-D', data, '-l', join(dir, 'server.log'), '-o', '-h 127.0.0.1 -p ' + port, '-w', 'start'])
+  started = true
+  run(join(bin, 'createdb'), ['-h', '127.0.0.1', '-p', String(port), '-U', 'auth_test',
+    '-w', 'finance_auth_test'], { env: { ...env, PGPASSWORD: password } })
+  const node = process.execPath
+  const prisma = 'node_modules/prisma/build/index.js'
+  run(node, [prisma, 'migrate', 'deploy'])
+  run(node, [prisma, 'generate'])
+  if (mode === 'e2e') {
+    run(node, ['node_modules/typescript/bin/tsc'])
+    // Bundle production React without passing test database or signing credentials to Vite.
+    const clientEnv = { ...env, NODE_ENV: 'production' }
+    delete clientEnv.DATABASE_URL
+    delete clientEnv.JWT_SECRET
+    run(node, ['node_modules/vite/bin/vite.js', 'build', '--outDir', 'node_modules/auth-site'],
+      { cwd: frontend, env: clientEnv })
+    run(node, ['node_modules/@playwright/test/cli.js', 'test'], { cwd: frontend })
+  } else {
+    const coverage = mode === 'coverage' ? ['--experimental-test-coverage',
+      '--test-coverage-include=src/**/*.ts', '--test-coverage-exclude=src/generated/**'] : []
+    run(node, ['--import', 'tsx', '--test', ...coverage, 'tests/auth.test.ts'])
+  }
+} finally {
+  if (started) run(ctl, ['-D', data, '-m', 'fast', '-w', 'stop'])
+  // Only the directory returned by this invocation of mkdtemp can be removed.
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+}
