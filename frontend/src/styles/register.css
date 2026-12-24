@@ -1,0 +1,134 @@
+﻿.register {
+  --green: #087956;
+  --muted: #58697e;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: 100dvh;
+  background: white;
+  color: #10253f;
+}
+.reg-intro {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(32px, 4vw, 70px) 10%;
+  background: radial-gradient(ellipse at 68% 55%, #114457, transparent 57%), linear-gradient(135deg,#0e2748,#071930);
+  color: white;
+}
+.reg-brand, .reg-story li, .reg-control, .reg-submit, .reg-terms, #requirements, #requirements > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reg-brand { font-size: 21px; font-weight: 700; letter-spacing: -.6px }
+.reg-brand svg {
+  width: 39px;
+  height: 39px;
+  padding: 7px;
+  color: #07233d;
+  background: #60eabb;
+  border-radius: 12px;
+}
+.reg-story { margin: auto 0; padding-top: 42px }
+.reg-story h2 {
+  margin: 0;
+  font-size: clamp(38px, 4vw, 72px);
+  line-height: 1.09;
+  letter-spacing: -.05em;
+}
+.reg-story em { color: #62eab9; font-style: normal }
+.reg-story img { display: block; width: 100%; max-width: 540px; margin: 24px auto }
+.reg-story ul { padding: 0; margin: 0; display: grid; gap: 15px; color: #edf6ff }
+.reg-story li svg {
+  color: #68edc2;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 11px;
+  background: #56e8be18;
+}
+.reg-panel { display: grid; place-items: center; padding: 40px 7% }
+.reg-content { width: min(100%, 456px); min-width: 0 }
+.register h1 { font-size: clamp(29px, 3vw, 40px); letter-spacing: -.045em; margin: 0; line-height: 1.2 }
+.reg-content p { color: var(--muted); margin: 8px 0 25px }
+.reg-content form { display: grid; gap: 16px }
+.reg-content label { font-size: 14px; font-weight: 600 }
+.reg-control {
+  margin-top: 7px;
+  border: 1px solid #becbd7;
+  border-radius: 10px;
+  color: #64768a;
+  padding: 0 14px;
+  gap: 10px;
+  box-shadow: 0 2px 3px #0b254406;
+}
+.reg-control:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px #08795622 }
+.reg-control:has([aria-invalid=true]) { border-color: #ba303a }
+.reg-control input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  color: #142d45;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+}
+.reg-control input::placeholder { color: #68798c; font-size: 14px }
+.reg-control span { color: #304661; padding-right: 10px; border-right: 1px solid #ced7e0; font-size: 15px }
+.register button { cursor: pointer; font: inherit }
+.reg-control button {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: inherit;
+  border: none;
+  width: 42px;
+  height: 42px;
+  margin-right: -10px;
+}
+.register :is(button, input[type=checkbox]):focus-visible { outline: 3px solid #276ac2; outline-offset: 2px }
+.reg-control button:hover, .reg-content a, .met, .reg-success > svg { color: var(--green) }
+.reg-hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+#requirements, #terms-detail { color: var(--muted); font-size: 12px; margin-top: 7px }
+#requirements { flex-wrap: wrap; gap: 6px 16px }
+#requirements > span { gap: 5px }
+.reg-content .reg-terms { font-weight: 500; gap: 9px; cursor: pointer }
+.reg-terms input { margin: 0; accent-color: var(--green); width: 17px; height: 17px; flex: none }
+#terms-detail { margin-left: 26px; margin-top: 4px }
+.reg-content small { display: block; color: #ae2131; font-size: 13px; margin-top: 4px }
+.register .reg-submit {
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  background: var(--green);
+  min-height: 50px;
+  font-weight: 650;
+  box-shadow: 0 5px 13px #08795624;
+}
+.reg-submit:hover { background: #056046 }
+.reg-submit:disabled { cursor: wait; opacity: .8 }
+@media (prefers-reduced-motion: no-preference) {
+  .reg-submit:disabled svg { animation: submitting 1s linear infinite }
+}
+@keyframes submitting { to { transform: rotate(360deg) } }
+.reg-content footer { text-align: center; margin-top: 22px; color: var(--muted); font-size: 14px }
+.reg-content a { font-weight: 700 }
+@media (max-width: 980px) {
+  .register { grid-template-columns: 42% 58% }
+  .reg-intro { padding-inline: 7% }
+  .reg-story ul { font-size: 14px }
+}
+@media (max-width: 740px) {
+  .register { display: block }
+  .reg-intro { padding: 22px 6%; overflow: hidden }
+  .reg-brand { font-size: 17px }
+  .reg-brand svg { width: 32px; height: 32px; padding: 5px }
+  .reg-story { position: relative; padding-top: 20px }
+  .reg-story h2 { font-size: clamp(23px, 5.8vw, 34px) }
+  .reg-story img { position: absolute; right: -5%; bottom: -12px; width: 48%; max-width: 232px; margin: 0 }
+  .reg-story ul { display: none }
+  .reg-panel { padding: 28px 6% }
+}

@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { config } from './config/env';
-import { getDatabaseHealth } from './controllers/database-health.controller';
+import authRouter from './routes/auth.routes';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
 
@@ -10,6 +10,7 @@ const app = express();
 app.use(cors({ origin: config.frontendOrigin }));
 app.use(express.json());
 app.use('/api', healthRouter);
+app.use('/api/auth', authRouter);
 
 app.use((_request, _response, next) => {
   next(createHttpError('Route not found', 404));
