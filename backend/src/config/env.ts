@@ -10,7 +10,18 @@ function getPort(): number {
   return port;
 }
 
+function getDatabaseUrl(): string {
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL must be configured.');
+  }
+
+  return databaseUrl;
+}
+
 export const config = {
   port: getPort(),
   frontendOrigin: 'http://localhost:5173',
+  databaseUrl: getDatabaseUrl(),
 };

@@ -1,64 +1,26 @@
-import { useCallback, useEffect, useState } from 'react'
-import StatusCard, { type StatusCardState } from './components/StatusCard'
-import { fetchHealth } from './services/health-api'
-import type { HealthCheckResponse } from './types/health'
+import HealthResponsePanel from './components/HealthResponsePanel'
+import StatusCard from './components/StatusCard'
+import { useHealthStatus } from './hooks/useHealthStatus'
+import { fetchDatabaseHealth, fetchHealth } from './services/health-api'
 import './App.css'
 
 function App() {
-  const [backendState, setBackendState] = useState<StatusCardState>('loading')
-  const [healthResponse, setHealthResponse] = useState<HealthCheckResponse | null>(null)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const checkBackend = useCallback(async () => {
-    setBackendState('loading')
-    setErrorMessage(null)
-
-    try {
-      const response = await fetchHealth()
-      setHealthResponse(response)
-      setBackendState('online')
-    } catch (error) {
-      setHealthResponse(null)
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Unable to reach the backend.',
-      )
-      setBackendState('error')
-    }
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    // Cancel a stale request if this effect is cleaned up or restarted.
-    void fetchHealth(controller.signal)
-      .then((response) => {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        setHealthResponse(response)
-        setBackendState('online')
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        setHealthResponse(null)
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Unable to reach the backend.',
-        )
-        setBackendState('error')
-      })
-
-    return () => controller.abort()
-  }, [])
+  const backend = useHealthStatus(fetchHealth, 'the backend API')
+  const database = useHealthStatus(fetchDatabaseHealth, 'the PostgreSQL database')
 
   const backendDescription =
-    backendState === 'online'
+    backend.state === 'online'
       ? 'The API is responding and ready for requests.'
-      : backendState === 'error'
+      : backend.state === 'error'
         ? 'The API could not be reached. Check the backend and try again.'
         : 'Checking the API health endpoint…'
+
+  const databaseDescription =
+    database.state === 'online'
+      ? 'The PostgreSQL database is accepting connections.'
+      : database.state === 'error'
+        ? 'The database could not be reached. Check the database connection.'
+        : 'Checking the database health endpoint…'
 
   return (
     <main className="app-shell">
@@ -100,52 +62,36 @@ function App() {
           />
           <StatusCard
             title="Backend API"
-            state={backendState}
+            state={backend.state}
             description={backendDescription}
+          />
+          <StatusCard
+            title="PostgreSQL Database"
+            state={database.state}
+            description={databaseDescription}
           />
         </div>
 
-        <section className="response-panel" aria-labelledby="response-title">
-          <div className="response-heading">
-            <div>
-              <p className="eyebrow">LIVE CONNECTION</p>
-              <h2 id="response-title">Health check response</h2>
-            </div>
-            {backendState === 'online' && (
-              <span className="response-method">GET /api/health</span>
-            )}
-          </div>
-
-          {backendState === 'loading' && (
-            <div className="response-state" role="status" aria-live="polite">
-              <span className="loading-spinner" aria-hidden="true" />
-              <span>Connecting to the backend…</span>
-            </div>
-          )}
-
-          {backendState === 'online' && healthResponse && (
-            <pre className="api-response" aria-live="polite">
-              <code>{JSON.stringify(healthResponse, null, 2)}</code>
-            </pre>
-          )}
-
-          {backendState === 'error' && (
-            <div className="error-state" role="alert">
-              <div>
-                <p className="error-title">Connection failed</p>
-                <p className="error-message">{errorMessage}</p>
-              </div>
-              <button
-                className="retry-button"
-                type="button"
-                onClick={() => void checkBackend()}
-              >
-                Try again
-                <span aria-hidden="true">↻</span>
-              </button>
-            </div>
-          )}
-        </section>
+        <div className="response-list">
+          <HealthResponsePanel
+            title="Backend API health check"
+            endpoint="/api/health"
+            serviceName="the backend"
+            state={backend.state}
+            response={backend.response}
+            errorMessage={backend.errorMessage}
+            onRetry={backend.retry}
+          />
+          <HealthResponsePanel
+            title="PostgreSQL database health check"
+            endpoint="/api/health/database"
+            serviceName="the database"
+            state={database.state}
+            response={database.response}
+            errorMessage={database.errorMessage}
+            onRetry={database.retry}
+          />
+        </div>
 
         <footer className="dashboard-footer">
           <span>Personal Finance Assistant</span>
