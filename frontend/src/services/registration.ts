@@ -14,7 +14,7 @@ const validationFailure = z.object({
 export async function registerUser(input: Registration): Promise<RegistrationResult> {
   try {
     const response = await apiRequest('/api/auth/register', {
-      method: 'POST',
+      method: 'POST', credentials: 'include',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(input),
       signal: AbortSignal.timeout(20000),
@@ -28,6 +28,7 @@ export async function registerUser(input: Registration): Promise<RegistrationRes
       }
       case 400:
         return { ok: false, message: 'Check your registration details.', errors: validationFailure.safeParse(body).data?.errors }
+      case 403: return { ok: false, message: 'Registration was blocked. Check the site address.' }
       case 409:
         return { ok: false, message: 'This email is already registered.', errors: { email: ['This email is already registered.'] } }
       case 429:

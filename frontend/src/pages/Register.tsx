@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, CheckCircle2, Circle, LoaderCircle, LockKeyhole, Mail, Smartphone, UserRound } from 'lucide-react'
@@ -22,7 +23,7 @@ function Requirement({ met, label }: { met: boolean; label: string }) {
 }
 
 export default function Register() {
-  const [success, setSuccess] = useState('')
+  const navigate = useNavigate()
   const pending = useRef(false)
   const { register, control, handleSubmit, reset, setError, formState: { errors, isSubmitting } } =
     useForm<Registration>({ resolver: zodResolver(registration), defaultValues: defaults, mode: 'onTouched' })
@@ -36,7 +37,7 @@ export default function Register() {
       const result = await registerUser(input)
       if (result.ok) {
         reset(defaults)
-        setSuccess(result.message)
+        void navigate('/login', { replace: true, state: { registered: true } })
         return
       }
       let focused = false
@@ -59,51 +60,45 @@ export default function Register() {
     <FinanceIntro />
     <section className="reg-panel">
       <div className="reg-content">
-        {success ? <div role="status" className="reg-success">
-          <CheckCircle2 size={48} />
-          <h1>{success}</h1>
-          <p>Your account is ready. Sign in is coming soon.</p>
-        </div> : <>
-          <h1>Create your account</h1>
-          <p>Get started with Finance Assistant.</p>
-          <form noValidate onSubmit={event => { event.preventDefault(); if (!pending.current) void handleSubmit(submit)(event) }} aria-busy={isSubmitting}>
-            <RegistrationField label="Full name" icon={UserRound} autoComplete="name" placeholder="Enter your full name"
-              {...register('fullName')} error={errors.fullName?.message} readOnly={isSubmitting} />
-            <RegistrationField label="Email address" icon={Mail} autoComplete="email" type="email" placeholder="you@example.com"
-              {...register('email')} error={errors.email?.message} readOnly={isSubmitting} />
-            <RegistrationField label="Mobile number" aria-label="Mobile number, India +91" icon={Smartphone}
-              autoComplete="tel-national" type="tel" inputMode="numeric" placeholder="10-digit mobile number"
-              {...register('mobile')} error={errors.mobile?.message} readOnly={isSubmitting} />
-            <div>
-              <RegistrationField label="Password" icon={LockKeyhole} type="password" autoComplete="new-password"
-                placeholder="Create a password" {...register('password', { deps: ['confirmPassword'] })}
-                error={errors.password?.message} readOnly={isSubmitting} />
-              <div id="requirements" aria-live="polite">
-                <Requirement met={longEnough(password)} label="At least 8 characters" />
-                <Requirement met={!!password && withinLimit(password)} label="Max 72 bytes" />
-              </div>
+        <h1>Create your account</h1>
+        <p>Get started with Finance Assistant.</p>
+        <form noValidate onSubmit={event => { event.preventDefault(); if (!pending.current) void handleSubmit(submit)(event) }} aria-busy={isSubmitting}>
+          <RegistrationField label="Full name" icon={UserRound} autoComplete="name" placeholder="Enter your full name"
+            {...register('fullName')} error={errors.fullName?.message} readOnly={isSubmitting} />
+          <RegistrationField label="Email address" icon={Mail} autoComplete="email" type="email" placeholder="you@example.com"
+            {...register('email')} error={errors.email?.message} readOnly={isSubmitting} />
+          <RegistrationField label="Mobile number" aria-label="Mobile number, India +91" icon={Smartphone}
+            autoComplete="tel-national" type="tel" inputMode="numeric" placeholder="10-digit mobile number"
+            {...register('mobile')} error={errors.mobile?.message} readOnly={isSubmitting} />
+          <div>
+            <RegistrationField label="Password" icon={LockKeyhole} type="password" autoComplete="new-password"
+              placeholder="Create a password" {...register('password', { deps: ['confirmPassword'] })}
+              error={errors.password?.message} readOnly={isSubmitting} />
+            <div id="requirements" aria-live="polite">
+              <Requirement met={longEnough(password)} label="At least 8 characters" />
+              <Requirement met={!!password && withinLimit(password)} label="Max 72 bytes" />
             </div>
-            <RegistrationField label="Confirm password" icon={LockKeyhole} type="password" autoComplete="new-password"
-              placeholder="Re-enter your password" {...register('confirmPassword')}
-              error={errors.confirmPassword?.message} readOnly={isSubmitting} />
-            <div>
-              <label className="reg-terms">
-                <input type="checkbox" required {...register('acceptTerms')} disabled={isSubmitting}
-                  aria-invalid={!!errors.acceptTerms} aria-describedby="terms-detail" />
-                I agree to the terms and conditions
-              </label>
-              <div id="terms-detail">
-                <span>Demo only. Terms have not been published.</span>
-                {errors.acceptTerms && <small role="alert">{errors.acceptTerms.message}</small>}
-              </div>
+          </div>
+          <RegistrationField label="Confirm password" icon={LockKeyhole} type="password" autoComplete="new-password"
+            placeholder="Re-enter your password" {...register('confirmPassword')}
+            error={errors.confirmPassword?.message} readOnly={isSubmitting} />
+          <div>
+            <label className="reg-terms">
+              <input type="checkbox" required {...register('acceptTerms')} disabled={isSubmitting}
+                aria-invalid={!!errors.acceptTerms} aria-describedby="terms-detail" />
+              I agree to the terms and conditions
+            </label>
+            <div id="terms-detail">
+              <span>Demo only. Terms have not been published.</span>
+              {errors.acceptTerms && <small role="alert">{errors.acceptTerms.message}</small>}
             </div>
-            {errors.root && <small role="alert">{errors.root.message}</small>}
-            <button className="reg-submit" disabled={isSubmitting} type="submit">
-              {isSubmitting ? <>Creating account… <LoaderCircle size={19} /></> : <>Create Account <ArrowRight size={19} /></>}
-            </button>
-          </form>
-          <footer>Already have an account? <a role="link" aria-disabled="true">Sign in</a> (coming soon)</footer>
-        </>}
+          </div>
+          {errors.root && <small role="alert">{errors.root.message}</small>}
+          <button className="reg-submit" disabled={isSubmitting} type="submit">
+            {isSubmitting ? <>Creating account… <LoaderCircle size={19} /></> : <>Create Account <ArrowRight size={19} /></>}
+          </button>
+        </form>
+        <footer>Already have an account? <Link to="/login">Sign In</Link></footer>
       </div>
     </section>
   </main>

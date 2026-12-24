@@ -1,0 +1,27 @@
+import { Navigate, Route, Routes } from 'react-router'
+import SystemStatus from './App.tsx'
+import { AuthProvider } from './components/AuthProvider'
+import { SessionGate, GuestRoute, ProtectedRoute } from './components/AuthRoutes'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import Register from './pages/Register'
+
+export function AppRoutes() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/system-status" element={<SystemStatus />} />
+        <Route element={<SessionGate />}>
+          <Route element={<GuestRoute />}>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
+        </Route>
+      </Routes>
+    </AuthProvider>
+  )
+}

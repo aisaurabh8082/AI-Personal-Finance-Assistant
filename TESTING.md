@@ -1,0 +1,70 @@
+# Authentication verification
+
+Run from the repository root. Use Node 24, npm, and a local PostgreSQL installation
+that includes `initdb`, `pg_ctl` and `createdb`. Run as a regular user with permission
+to start PostgreSQL. No running database or development server is required for tests.
+On Windows the default binary directory is `C:\Program Files\PostgreSQL\19\bin`.
+For other installations set `PG_BIN` to the absolute PostgreSQL bin directory.
+On Unix the tools can also be on PATH.
+
+## First run
+
+```powershell
+npm ci
+npm ci --prefix backend
+npm ci --prefix frontend
+Set-Location frontend
+npx playwright install chromium --only-shell
+Set-Location ..
+```
+
+The browser suite binds 127.0.0.1 ports 15000 (Express) and 15173 (built React app).
+Keep these ports free. A port conflict fails the suite. Existing servers are never reused.
+Run the commands sequentially because the backend and browser suites generate Prisma Client.
+
+| Root command | What it checks |
+| --- | --- |
+| `npm test` | Backend, React and Chromium suites in order |
+| `npm run test:backend` | Real HTTP requests to Express using Node's test runner, PostgreSQL and bcrypt |
+| `npm run test:frontend` | Vitest, jsdom and React Testing Library using the application routes and simulated HTTP responses |
+| `npm run test:e2e` | Playwright Chromium, the built app, local API and PostgreSQL |
+| `npm run test:coverage` | Reruns backend and frontend suites with separate V8 reports |
+| `npm run build` | Normal Prisma generation, backend TypeScript compilation, frontend type check and Vite build |
+| `npm --prefix frontend run lint` | Frontend lint |
+
+Normal builds use the usual project environment, including DATABASE_URL for Prisma
+configuration. Test commands supply their own configuration. Backend coverage measures
+loaded TypeScript under src excluding generated code. Frontend coverage includes all
+src TypeScript except declarations and writes HTML under frontend/coverage.
+Browser tests are counted separately and do not contribute to these percentages.
+
+## Isolation and security checks
+
+Use the npm commands above. Running database tests directly bypasses provisioning
+and is rejected by the test guard. No test credentials need to be saved in .env.
+
+- backend/tests/run.mjs starts a new loopback-only PostgreSQL cluster under a unique
+  backend/node_modules/auth-pg-* directory. It generates a password and signing key
+  per run, overrides database and JWT settings, creates finance_auth_test, and
+  applies existing Prisma migrations there. It never connects to an existing cluster.
+- The runner stops that cluster and removes only its own temporary directory on normal
+  completion or test failure. A forced process kill can interrupt cleanup. Identify
+  the specific test data directory before stopping an orphaned cluster. Never reset
+  an application database to clean up tests.
+- Backend tests exercise production Secure cookie attributes, required claims, invalid
+  tokens, request origins, limits, redacted errors and cookie clearing. The browser
+  uses local HTTP with the standard nonproduction cookie settings. Accounts use random
+  email addresses. Playwright traces, screenshots and video are disabled.
+- The expiration fixture issues an already expired JWT with the temporary key and
+  correct user, issuer and audience. Focus triggers an actual /me request and a 401.
+  The application token lifetime stays unchanged. Logout removes the browser cookie.
+  A retained copy of a stateless token remains valid until expiry.
+
+## Manual browser check
+
+With the normal local app running, open /dashboard in a fresh browser profile.
+Confirm redirection to /login. Create a unique dummy account, check the success
+notice, try a wrong password, then sign in correctly. Verify the displayed identity,
+reload, and visit /login to check the authenticated redirect. Log out, refresh
+/dashboard and confirm that sign-in is required. Avoid copying cookies or logging
+passwords. Use the automated browser suite for a disposable account and database.
