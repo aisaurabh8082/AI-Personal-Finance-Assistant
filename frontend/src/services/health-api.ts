@@ -17,24 +17,36 @@ function isHealthCheckResponse(value: unknown): value is HealthCheckResponse {
   )
 }
 
-export async function fetchHealth(signal?: AbortSignal): Promise<HealthCheckResponse> {
+async function fetchHealthEndpoint(
+  endpoint: string,
+  serviceName: string,
+  signal?: AbortSignal,
+): Promise<HealthCheckResponse> {
   if (!apiBaseUrl) {
     throw new Error('VITE_API_BASE_URL is not configured.')
   }
 
-  const response = await fetch(`${apiBaseUrl}/api/health`, {
+  const response = await fetch(`${apiBaseUrl}${endpoint}`, {
     headers: { Accept: 'application/json' },
     signal,
   })
 
   if (!response.ok) {
-    throw new Error(`Backend health check failed with HTTP ${response.status}.`)
+    throw new Error(`${serviceName} health check failed with HTTP ${response.status}.`)
   }
 
   const payload: unknown = await response.json()
   if (!isHealthCheckResponse(payload)) {
-    throw new Error('Backend returned an unexpected health check response.')
+    throw new Error(`${serviceName} returned an unexpected health check response.`)
   }
 
   return payload
+}
+
+export function fetchHealth(signal?: AbortSignal): Promise<HealthCheckResponse> {
+  return fetchHealthEndpoint('/api/health', 'Backend API', signal)
+}
+
+export function fetchDatabaseHealth(signal?: AbortSignal): Promise<HealthCheckResponse> {
+  return fetchHealthEndpoint('/api/health/database', 'Database', signal)
 }

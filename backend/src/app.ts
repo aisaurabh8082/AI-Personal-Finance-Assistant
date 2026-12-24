@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { config } from './config/env';
+import { getDatabaseHealth } from './controllers/database-health.controller';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
 

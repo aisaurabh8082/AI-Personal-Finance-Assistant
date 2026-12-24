@@ -1,6 +1,36 @@
 import app from './app';
 import { config } from './config/env';
+import { prisma } from './config/prisma';
 
-app.listen(config.port, () => {
+const server = app.listen(config.port, () => {
   console.log(`Backend server listening on port ${config.port}`);
 });
+
+let isShuttingDown = false;
+
+function shutDown(signal: string): void {
+  if (isShuttingDown) {
+    return;
+  }
+
+  isShuttingDown = true;
+  console.log(`${signal} received. Closing the server.`);
+
+  server.close(async (error) => {
+    if (error) {
+      console.error('The HTTP server did not close cleanly.');
+      process.exitCode = 1;
+    }
+
+    try {
+      await prisma.$disconnect();
+      console.log('Prisma disconnected.');
+    } catch {
+      console.error('Prisma did not disconnect cleanly.');
+      process.exitCode = 1;
+    }
+  });
+}
+
+process.once('SIGINT', () => shutDown('SIGINT'));
+process.once('SIGTERM', () => shutDown('SIGTERM'));
