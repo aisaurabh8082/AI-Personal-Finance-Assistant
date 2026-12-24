@@ -1,0 +1,20 @@
+import cors from 'cors';
+import express from 'express';
+import { config } from './config/env';
+import errorHandler, { createHttpError } from './middleware/error-handler';
+import healthRouter from './routes/health.routes';
+
+const app = express();
+
+app.use(cors({ origin: config.frontendOrigin }));
+app.use(express.json());
+app.use('/api', healthRouter);
+
+app.use((_request, _response, next) => {
+  next(createHttpError('Route not found', 404));
+});
+
+// Keep error handling last so it receives errors forwarded by earlier middleware.
+app.use(errorHandler);
+
+export default app;
