@@ -10,7 +10,19 @@ const reply = (status: number, body: object = {}) => Response.json(body, { statu
 const api = vi.fn<typeof fetch>()
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', api)
+  vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    if (!url.includes('/api/dashboard?')) return api(url, options)
+    const month = new URL(url, 'http://localhost').searchParams.get('month')!
+    const cashFlow = Array.from({ length: 6 }, (_, i) => {
+      const date = new Date(month + '-01')
+      date.setUTCMonth(date.getUTCMonth() + i - 5)
+      return { month: date.toISOString().slice(0, 7), income: '0.00', expenses: '0.00' }
+    })
+    return Promise.resolve(reply(200, { status: 'success', data: {
+      month, cashFlow, recentTransactions: [], spendingBreakdown: [],
+      summary: { totalBalance: '0.00', monthlyIncome: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null },
+    } }))
+  })
   api.mockReset().mockImplementation(async () => reply(401))
 })
 afterEach(() => {
@@ -111,7 +123,7 @@ test('a network failure allows retry without assuming a guest session', async ()
 test.each(['/', '/login', '/register'])('authenticated users bypass %s', async path => {
   api.mockResolvedValueOnce(reply(200, success))
   open(path)
-  await screen.findByText('Welcome, Test Member')
+  await screen.findByText(/Good (morning|afternoon|evening), Test!/)
 })
 
 test('failed logout retains identity and confirmed logout clears it', async () => {
@@ -173,4 +185,32 @@ test('system status remains available when authentication is offline', async () 
   unavailable = false
   await actions.click(screen.getByRole('button', { name: /Try again/ }))
   await screen.findByText('GET /api/health/database')
+})
+
+test('dashboard starts empty and limits navigation to current and earlier months', async () => {
+  api.mockResolvedValueOnce(reply(200, success))
+  const actions = open('/dashboard')
+  const month = await screen.findByLabelText<HTMLInputElement>('Dashboard month')
+  const next = screen.getByLabelText<HTMLButtonElement>('Next month')
+  const current = month.value
+  expect(current).toBe(month.max)
+  expect(next.disabled).toBe(true)
+  expect(await screen.findAllByText('₹0')).toHaveLength(4)
+  screen.getByText('Requires income')
+  screen.getByText('No transactions yet')
+  screen.getByText('No cash flow yet')
+  screen.getByText('No budget set')
+  await actions.click(screen.getByLabelText('Previous month'))
+  expect(month.value < current).toBe(true)
+  await actions.click(next)
+  expect(month.value).toBe(current)
+  expect(next.disabled).toBe(true)
+})
+
+test('profile logout ends the authenticated session', async () => {
+  api.mockResolvedValueOnce(reply(200, success)).mockResolvedValueOnce(reply(200, { status: 'success' }))
+  const actions = open('/dashboard')
+  await actions.click(await screen.findByLabelText('Profile for Test Member'))
+  await actions.click(screen.getAllByRole('button', { name: 'Logout' }).at(-1)!)
+  await screen.findByText('Welcome back')
 })

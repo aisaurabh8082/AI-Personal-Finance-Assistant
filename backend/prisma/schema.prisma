@@ -19,5 +19,52 @@ model User {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
+  categories   Category[]
+  transactions Transaction[]
+
   @@map("users")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model Category {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @map("user_id") @db.Uuid
+  /// Normalized uniqueness is enforced by the SQL expression index.
+  name         String
+  type         TransactionType
+  icon         String?
+  color        String?
+  isArchived   Boolean         @default(false) @map("is_archived")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  user         User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  transactions Transaction[]
+
+  @@unique([id, userId, type])
+  @@map("categories")
+}
+
+model Transaction {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @map("user_id") @db.Uuid
+  categoryId      String          @map("category_id") @db.Uuid
+  type            TransactionType
+  /// Positive magnitude. Direction comes from type.
+  amount          Decimal         @db.Decimal(14, 2)
+  description     String
+  transactionDate DateTime        @map("transaction_date") @db.Date
+  notes           String?
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  user            User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  category        Category        @relation(fields: [categoryId, userId, type], references: [id, userId, type], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId, transactionDate])
+  @@index([userId, type, transactionDate])
+  @@index([categoryId])
+  @@map("transactions")
 }

@@ -4,6 +4,7 @@ import express from 'express';
 import { config } from './config/env';
 import { protectWrites } from './middleware/csrf';
 import authRouter from './routes/auth.routes';
+import dashboardRouter from './routes/dashboard.routes';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
 
@@ -15,6 +16,7 @@ app.use(cookieParser());
 app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.use((_request, _response, next) => {
   next(createHttpError('Route not found', 404));

@@ -1,4 +1,4 @@
-# Authentication verification
+# Authentication and dashboard verification
 
 Run from the repository root. Use Node 24, npm, and a local PostgreSQL installation
 that includes `initdb`, `pg_ctl` and `createdb`. Run as a regular user with permission
@@ -45,8 +45,10 @@ and is rejected by the test guard. No test credentials need to be saved in .env.
 
 - backend/tests/run.mjs starts a new loopback-only PostgreSQL cluster under a unique
   backend/node_modules/auth-pg-* directory. It generates a password and signing key
-  per run, overrides database and JWT settings, creates finance_auth_test, and
-  applies existing Prisma migrations there. It never connects to an existing cluster.
+  per run, overrides database and JWT settings and creates ai_finance_assistant_test.
+  Before migrating, tests/verify-database.cjs checks the URL guard, connected database,
+  role, loopback address and exact cluster data directory. A mismatch aborts the run.
+  Playwright starts Express with that same verified environment.
 - The runner stops that cluster and removes only its own temporary directory on normal
   completion or test failure. A forced process kill can interrupt cleanup. Identify
   the specific test data directory before stopping an orphaned cluster. Never reset
@@ -59,6 +61,24 @@ and is rejected by the test guard. No test credentials need to be saved in .env.
   correct user, issuer and audience. Focus triggers an actual /me request and a 401.
   The application token lifetime stays unchanged. Logout removes the browser cookie.
   A retained copy of a stateless token remains valid until expiry.
+
+## Financial reference scenario
+
+The API and Playwright suites share backend/tests/dashboard-fixture.ts. Every
+invocation owns a fresh pair of users with random IDs. The second user's
+999999999999.99 income must never appear in the primary account. The primary
+account's lifetime balance stays at 170000.00 when switching months.
+
+| Selected month | Income | Expenses | Net savings | Savings rate |
+| --- | ---: | ---: | ---: | ---: |
+| November 2026 | 110000.00 | 25000.00 | 85000.00 | 77.27% |
+| December 2026 | 120000.00 | 35000.00 | 85000.00 | 70.83% |
+
+The December transport category is archived. Four expenses share the same
+transaction date and creation time, so descending UUID order breaks ties.
+The browser uses America/Los_Angeles for this scenario to catch UTC dates
+displayed as the preceding day. The backend's calendar remains Asia/Kolkata.
+Unit tests inject a fixed validation month to check the next-month cutoff.
 
 ## Manual browser check
 

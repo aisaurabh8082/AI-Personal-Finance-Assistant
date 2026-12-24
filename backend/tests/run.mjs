@@ -24,7 +24,7 @@ for (const key of Object.keys(env)) {
   if (/^(PG|PRISMA_|DOTENV_|NODE_OPTIONS|DATABASE_URL|JWT_|VITE_)/i.test(key)) delete env[key]
 }
 Object.assign(env, {
-  DATABASE_URL: 'postgresql://auth_test:' + password + '@127.0.0.1:' + port + '/finance_auth_test',
+  DATABASE_URL: 'postgresql://auth_test:' + password + '@127.0.0.1:' + port + '/ai_finance_assistant_test',
   JWT_SECRET: randomBytes(32).toString('hex'),
   JWT_ISSUER: 'finance-test', JWT_AUDIENCE: 'finance-test-api',
   PORT: '15000',
@@ -57,9 +57,10 @@ try {
   run(ctl, ['-D', data, '-l', join(dir, 'server.log'), '-o', '-h 127.0.0.1 -p ' + port, '-w', 'start'])
   started = true
   run(join(bin, 'createdb'), ['-h', '127.0.0.1', '-p', String(port), '-U', 'auth_test',
-    '-w', 'finance_auth_test'], { env: { ...env, PGPASSWORD: password } })
+    '-w', 'ai_finance_assistant_test'], { env: { ...env, PGPASSWORD: password } })
   const node = process.execPath
   const prisma = 'node_modules/prisma/build/index.js'
+  run(node, ['tests/verify-database.cjs', data])
   run(node, [prisma, 'migrate', 'deploy'])
   run(node, [prisma, 'generate'])
   if (mode === 'e2e') {
@@ -74,7 +75,8 @@ try {
   } else {
     const coverage = mode === 'coverage' ? ['--experimental-test-coverage',
       '--test-coverage-include=src/**/*.ts', '--test-coverage-exclude=src/generated/**'] : []
-    run(node, ['--import', 'tsx', '--test', ...coverage, 'tests/auth.test.ts'])
+    run(node, ['--import', 'tsx', '--test', ...coverage,
+      'tests/auth.test.ts', 'tests/finance.test.ts', 'tests/dashboard.test.ts', 'tests/calculations.test.ts'])
   }
 } finally {
   if (started) run(ctl, ['-D', data, '-m', 'fast', '-w', 'stop'])

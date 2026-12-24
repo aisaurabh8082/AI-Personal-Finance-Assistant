@@ -1,3 +1,4 @@
+import { dashboardFixture } from '../../backend/tests/dashboard-fixture'
 import { expect, test, type Page } from '@playwright/test'
 import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
@@ -47,9 +48,13 @@ async function registerAndLogin(page: Page) {
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Sign In' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  await expect(page.getByText('Welcome, Browser Tester')).toBeVisible()
-  await expect(page.getByText(email)).toBeVisible()
+  await expect(page.getByText(/Good (morning|afternoon|evening), Browser!/)).toBeVisible()
   await expect(page.getByText('BT', { exact: true })).toBeVisible()
+  const profile = page.getByRole('button', { name: 'Profile for Browser Tester' })
+  await profile.click()
+  await expect(page.locator('.dropdown').getByText(email)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(profile).toBeFocused()
   return email
 }
 
@@ -118,5 +123,81 @@ test('mobile login, registration and dashboard fit without horizontal scrolling'
   await fits()
   await registerAndLogin(page)
   await fits()
+  await page.getByRole('button', { name: 'Open navigation' }).click()
   await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible()
+})
+
+test('isolated financial records render across desktop, tablet and mobile', async ({ page }) => {
+  const email = await registerAndLogin(page)
+  await expect(page.getByText('No transactions yet')).toBeVisible()
+  const { id: userId } = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } })
+  const { id: categoryId } = await prisma.category.create({
+    data: { userId, name: 'Archived travel', type: 'EXPENSE', isArchived: true, color: '#123456' },
+  })
+  await prisma.transaction.create({ data: {
+    userId, categoryId, type: 'EXPENSE', description: 'Train ticket',
+    amount: '123456.78', transactionDate: new Date('2024-02-29'),
+  } })
+  await page.getByLabel('Dashboard month').fill('2024-02')
+  await expect(page.getByText('Train ticket')).toBeVisible()
+  await expect(page.getByText('-₹1,23,456.78')).toBeVisible()
+  await expect(page.getByText('100.00%')).toBeVisible()
+  await expect(page.locator('.flow .recharts-bar-rectangle path').first()).toBeVisible()
+  await expect(page.locator('.ring path[fill="#123456"]').first()).toBeVisible()
+  await page.locator('.flow .recharts-bar-rectangle path').last().hover()
+  await expect(page.locator('.flow .recharts-tooltip-wrapper')).toContainText('₹1,23,456.78')
+  for (const width of [1440, 820, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.getByRole('table')).toBeVisible()
+    await expect(page.locator('.flow .recharts-surface').first()).toBeVisible()
+    await expect(page.locator('.ring path[fill="#123456"]').first()).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.getByLabel('Previous month').click()
+  await expect(page.getByText('No transactions yet')).toBeVisible()
+  await expect(page.getByText('-₹1,23,456.78')).toBeVisible()
+})
+
+test.describe('financial dashboard verification', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' })
+
+  test('monthly fixtures, API recovery, calendar dates and logout', async ({ page }) => {
+    const email = await registerAndLogin(page)
+    await expect(page.getByText('No transactions yet')).toBeVisible()
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } })
+    await dashboardFixture(prisma, id)
+    const month = page.getByLabel('Dashboard month')
+    const cards = page.locator('.metrics')
+    const table = page.getByRole('table')
+    await month.fill('2026-11')
+    await expect(cards).toContainText('77.27%')
+    await expect(cards).toContainText('₹1,70,000')
+    await expect(cards).toContainText('₹1,10,000')
+    await expect(cards).toContainText('₹25,000')
+    await expect(table.locator('tbody tr')).toHaveCount(3)
+    await expect(table).toContainText('30 Nov 2026')
+    await page.getByLabel('Next month').click()
+    await expect(month).toHaveValue('2026-12')
+    await expect(cards).toContainText('70.83%')
+    await expect(cards).toContainText('₹1,70,000')
+    await expect(cards).toContainText('₹1,20,000')
+    await expect(cards).toContainText('₹35,000')
+    await expect(table.locator('tbody tr')).toHaveCount(5)
+    await expect(table).toContainText('31 Dec 2026')
+    await expect(table).toContainText('1 Dec 2026')
+    await expect(page.locator('.spending')).toContainText('Transport')
+    await expect(page.locator('.spending')).toContainText('42.86%')
+    await expect(page.getByText('No budget set')).toBeVisible()
+    await page.route('**/api/dashboard?*', route => route.abort(), { times: 1 })
+    await page.getByLabel('Refresh dashboard').click()
+    await expect(page.getByRole('alert')).toContainText('Check your connection')
+    await expect(cards).toHaveCount(0)
+    await page.getByRole('button', { name: 'Retry' }).click()
+    await expect(cards).toContainText('70.83%')
+    await page.getByRole('button', { name: 'Logout' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByText('₹1,70,000')).toHaveCount(0)
+  })
 })

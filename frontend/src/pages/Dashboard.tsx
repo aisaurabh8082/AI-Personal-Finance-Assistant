@@ -1,49 +1,65 @@
-import { useState } from 'react'
-import { ChartPie, LogOut, Target, TrendingUp, Wallet } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, Sparkles } from 'lucide-react'
+import { DashboardLayout } from '../components/DashboardLayout'
+import { Budget, CashFlow, RecentTransactions, Spending, Summary } from '../components/FinancePanels'
 import { useAuth } from '../hooks/useAuth'
 import '../styles/dashboard.css'
 
-const upcoming = [
-  { Icon: Wallet, title: 'Transactions', description: 'Keep track of income and everyday expenses.' },
-  { Icon: ChartPie, title: 'Spending insights', description: 'See how your spending changes by category.' },
-  { Icon: Target, title: 'Savings goals', description: 'Set a target and follow your progress.' },
-]
+import { monthKey } from '../components/finance'
+import { useDashboard } from '../hooks/useDashboard'
+import { DashboardError, DashboardSkeleton } from '../components/DashboardStatus'
 
 export default function Dashboard() {
-  const { session, logout } = useAuth()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const { session } = useAuth()
+  const [now, setNow] = useState(() => new Date())
+  const [selected, setSelected] = useState('')
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+  const hour = now.getHours()
+  const greeting = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
+  const current = monthKey(now)
+  const month = selected && selected < current ? selected : current
+  const { data, loading, refreshing, error, refresh } = useDashboard(month)
   if (session.status !== 'authenticated') return null
-  const { fullName, email } = session.user
-  const names = fullName.trim().split(/\s+/)
-  const initials = names.filter((_, i) => i === 0 || i === names.length - 1)
-    .map(name => Array.from(name)[0]).join('').toUpperCase()
-
-  async function leave() {
-    setBusy(true)
-    setError('')
-    try {
-      await logout()
-    } catch (reason) {
-      setError('Logout could not be confirmed. ' + (reason as Error).message)
-      setBusy(false)
-    }
+  const date = new Date(month + '-01T00:00:00Z')
+  function shift(delta: number) {
+    date.setUTCMonth(date.getUTCMonth() + delta)
+    setSelected(date.toISOString().slice(0, 7))
   }
 
-  return <div className="workspace">
-    <title>Dashboard | Finance Assistant</title>
-    <header>
-      <div className="reg-brand"><TrendingUp aria-hidden /> Finance Assistant</div>
-      <button disabled={busy} onClick={leave}><LogOut size={17} />{busy ? 'Logging out…' : 'Logout'}</button>
-    </header>
-    <main>
-      {error && <p role="alert">{error}</p>}
-      <div className="identity"><span aria-hidden>{initials}</span>
-        <div><h1>Welcome, {fullName}</h1><span>{email}</span></div>
+  return <DashboardLayout>
+    <div className="welcome">
+      <div><h2>Good {greeting}, {session.user.fullName.trim().split(/\s+/)[0]}!</h2>
+        <p>Here’s your financial overview for {date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.</p>
       </div>
-      <h2>Coming soon</h2>
-      <div className="upcoming">{upcoming.map(({ Icon, title, description }) =>
-        <section key={title}><Icon aria-hidden /><h3>{title}</h3>{description}</section>)}</div>
-    </main>
-  </div>
+      <div className="actions">
+        <div className="period">
+          <button aria-label="Previous month" disabled={month === '0001-01'} onClick={() => shift(-1)}><ChevronLeft /></button>
+          <input aria-label="Dashboard month" type="month" min="0001-01" max={current} value={month}
+            onChange={event => {
+              if (event.target.validity.valid && /^\d{4}-\d{2}$/.test(event.target.value) && event.target.value <= current)
+                setSelected(event.target.value)
+            }} />
+          <button aria-label="Next month" disabled={month === current} onClick={() => shift(1)}><ChevronRight /></button>
+        </div>
+        <button className="refresh" aria-label="Refresh dashboard" title="Refresh dashboard"
+          disabled={loading || refreshing} onClick={refresh}><RefreshCw />{refreshing && 'Refreshing…'}</button>
+        <button disabled className="add" title="Coming soon"><Plus /> Add Transaction <small>Soon</small></button>
+      </div>
+    </div>
+    {loading && <DashboardSkeleton />}
+    {error && <DashboardError message={error} retry={refresh} />}
+    {data && <>
+      <Summary {...data.summary} />
+      <div className="finance-grid" aria-busy={refreshing}>
+        <CashFlow data={data.cashFlow} />
+        <Spending categories={data.spendingBreakdown} total={data.summary.monthlyExpenses} />
+        <RecentTransactions rows={data.recentTransactions} />
+        <Budget budget={data.budget} />
+      </div>
+    </>}
+    <section className="panel panel-heading"><h3><Sparkles size={18} /> AI Financial Insights</h3><small>Coming soon</small></section>
+  </DashboardLayout>
 }
