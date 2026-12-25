@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { BudgetBell, type AlertSource } from './BudgetAlerts'
 import { NavLink } from 'react-router'
-import { ArrowLeftRight, Bell, ChartColumn, ChartPie, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, Sparkles, Target, TrendingUp, X } from 'lucide-react'
+import { ArrowLeftRight, ChartColumn, ChartPie, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, Sparkles, Target, TrendingUp, X } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 const upcoming = [
-  ['Budgets', ChartPie], ['Financial Goals', Target],
-  ['Analytics', ChartColumn], ['AI Assistant', Sparkles], ['Settings', Settings],
+  ['Financial Goals', Target],
+  ['Analytics', ChartColumn], ['AI Assistant', Sparkles],
 ] as const
 
 function Sidebar({ close, children }: { close?: () => void, children: ReactNode }) {
@@ -16,6 +17,8 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
     <nav aria-label="Main">
       <NavLink to="/dashboard" onClick={close} aria-label="Overview" title="Overview"><LayoutDashboard /><span>Overview</span></NavLink>
       <NavLink to="/transactions" onClick={close} aria-label="Transactions" title="Transactions"><ArrowLeftRight /><span>Transactions</span></NavLink>
+      <NavLink to="/budgets" onClick={close} aria-label="Budgets" title="Budgets"><ChartPie /><span>Budgets</span></NavLink>
+      <NavLink to="/settings" onClick={close} aria-label="Settings" title="Settings"><Settings /><span>Settings</span></NavLink>
       {upcoming.map(([label, Icon]) => <button key={label} disabled title={label + ' · Coming soon'} aria-label={label + ' coming soon'}>
         <Icon /><span>{label}</span><small>Soon</small>
       </button>)}
@@ -24,7 +27,7 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
   </aside>
 }
 
-export function DashboardLayout({ children, title }: { children: ReactNode, title?: string }) {
+export function DashboardLayout({ children, title, alerts }: { children: ReactNode, title?: string, alerts?: AlertSource }) {
   const { session, logout } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -73,7 +76,7 @@ export function DashboardLayout({ children, title }: { children: ReactNode, titl
           drawer.current?.showModal()
         }}><Menu /></button>
         <h1>{title ?? 'Overview'}</h1>
-        <button disabled title="Notifications coming soon" aria-label="Notifications coming soon"><Bell /></button>
+        <BudgetBell source={alerts} />
         <div className="profile" ref={profile} onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
         }} onKeyDown={event => {

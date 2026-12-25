@@ -30,6 +30,8 @@ beforeEach(() => {
   auth.mockReset().mockImplementation(() => ok({ user }))
   vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
     const { pathname, searchParams } = new URL(url)
+    if (pathname.endsWith('/budgets')) return ok({ month, alerts: [], totalExpenses: '0.00', currency: 'INR', overallBudget: null, categoryBudgets: [], categoryBudgetCount: 0, exceededCategoryBudgetCount: 0 })
+    if (pathname.endsWith('/notifications')) return ok({ preferences: { soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60 } })
     if (pathname.endsWith('/me')) return auth()
     if (pathname.endsWith('/categories')) return ok({ categories: [category, pay] })
     if (options.method !== 'GET') return write(options.method, pathname, JSON.parse(String(options.body)))

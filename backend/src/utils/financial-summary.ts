@@ -3,7 +3,7 @@ import { Prisma } from '../generated/prisma/client';
 export type Totals = { income: Prisma.Decimal; expenses: Prisma.Decimal };
 
 // Extra precision for aggregate arithmetic without changing global Decimal defaults.
-const Decimal = Prisma.Decimal.clone({ precision: 80, rounding: Prisma.Decimal.ROUND_HALF_UP });
+export const Decimal = Prisma.Decimal.clone({ precision: 80, rounding: Prisma.Decimal.ROUND_HALF_UP });
 
 export function percentage(value: Prisma.Decimal, total: Prisma.Decimal) {
   return new Decimal(value).times(100).div(total).toDecimalPlaces(2).toFixed(2);

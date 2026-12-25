@@ -1,0 +1,19 @@
+﻿.preferences { max-width: 760px; width: 100%; min-width: 0 }
+.preferences h2, .preference-row, .budget-toast strong { display: flex; align-items: center; gap: 10px }
+.preferences fieldset { min-width: 0; border: 0; margin: 0; padding: 0 }
+.preferences fieldset:disabled { color: #58697e }
+.preference-row { border-top: 1px solid #e4eaf1; padding-top: 14px; margin-top: 16px; justify-content: space-between; font-weight: 600 }
+.preferences input { accent-color: #087956; cursor: pointer }
+.preferences input[type=checkbox] { width: 22px; height: 22px; flex: none }
+.preferences input[type=range] { width: 100%; margin: 12px 0 }
+.preferences .actions { margin: 16px 0; gap: 8px }
+.preferences .actions button:not(.add) { border: 1px solid #d3dfe7 }
+.preferences button:disabled { opacity: .65 }
+.budget-toast { position: fixed; bottom: 18px; right: 18px; z-index: 30; max-height: 45dvh; overflow: auto;
+  width: min(370px, calc(100vw - 36px)); box-shadow: 0 10px 30px #10253f26; font-size: 14px; overflow-wrap: anywhere }
+.budget-live .WARNING { background: #fff5d9; color: #794500 }
+.budget-live .CRITICAL { background: #ffeded; color: #94271d }
+.budget-toast > div { padding: 6px 30px 6px 0; line-height: 1.6 }
+.budget-toast button { float: right; border: none; background: transparent; color: inherit; padding: 6px; cursor: pointer }
+.budget-toast a { color: inherit; text-decoration: underline; font-weight: 600 }
+.budget-toast :focus-visible { outline: 3px solid #265eb1 }

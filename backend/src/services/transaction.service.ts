@@ -4,7 +4,7 @@ import { createHttpError } from '../middleware/error-handler';
 import { periodSummary } from '../utils/financial-summary';
 import { monthStart } from '../utils/month';
 import type { CreateTransaction, UpdateTransaction, ListQuery, Period } from '../validations/transaction.validation';
-import { categorySelect } from './category.service';
+import { categorySelect, checkCategory } from './category.service';
 
 const select = {
   id: true, categoryId: true, amount: true, description: true, type: true, notes: true,
@@ -100,18 +100,6 @@ async function mutate<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>
       }
     }
     throw error;
-  }
-}
-
-async function checkCategory(tx: Prisma.TransactionClient, userId: string, categoryId: string,
-  type: TransactionType, previous?: string) {
-  // FOR SHARE allows concurrent assignments but blocks archive/update until commit.
-  const [category] = await tx.$queryRaw<{ archived: boolean }[]>`
-    SELECT is_archived AS archived FROM categories
-    WHERE user_id = ${userId}::uuid AND id = ${categoryId}::uuid AND type = ${type}::"TransactionType"
-    FOR SHARE`;
-  if (!category || (category.archived && previous !== categoryId)) {
-    throw createHttpError('Invalid category', 400, { categoryId: ['Choose an active category of the correct type'] });
   }
 }
 

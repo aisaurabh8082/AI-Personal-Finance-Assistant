@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { DashboardTransaction } from '../components/CategoryManager'
 import { ChevronLeft, ChevronRight, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import { DashboardLayout } from '../components/DashboardLayout'
-import { Budget, CashFlow, RecentTransactions, Spending, Summary } from '../components/FinancePanels'
+import { DashboardBudget } from '../components/BudgetAlerts'
+import { CashFlow, RecentTransactions, Spending, Summary } from '../components/FinancePanels'
 import { useAuth } from '../hooks/useAuth'
 import '../styles/dashboard.css'
 
@@ -34,7 +35,7 @@ export default function Dashboard() {
     setSelected(date.toISOString().slice(0, 7))
   }
 
-  return <DashboardLayout>
+  return <DashboardLayout alerts={{ month, data: data?.budget, loading, refreshing, error, refresh }}>
     <div className="welcome">
       <div><h2>Good {greeting}, {session.user.fullName.trim().split(/\s+/)[0]}!</h2>
         <p>Here’s your financial overview for {date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.</p>
@@ -73,7 +74,7 @@ export default function Dashboard() {
         <CashFlow data={data.cashFlow} />
         <Spending categories={data.spendingBreakdown} total={data.summary.monthlyExpenses} />
         <RecentTransactions rows={data.recentTransactions} />
-        <Budget budget={data.budget} />
+        <DashboardBudget data={data.budget} />
       </div>
     </>}
     <section className="panel panel-heading"><h3><Sparkles size={18} /> AI Financial Insights</h3><small>Coming soon</small></section>

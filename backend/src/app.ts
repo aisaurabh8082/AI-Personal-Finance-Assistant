@@ -1,3 +1,5 @@
+import notificationRouter from './routes/notification.routes';
+import budgetRouter from './routes/budget.routes';
 import transactionRouter from './routes/transaction.routes';
 import categoryRouter from './routes/category.routes';
 import cors from 'cors';
@@ -18,6 +20,8 @@ app.use(cookieParser());
 app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/settings/notifications', notificationRouter);
+app.use('/api/budgets', budgetRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/categories', categoryRouter);
 app.use('/api/dashboard', dashboardRouter);

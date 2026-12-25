@@ -1,3 +1,4 @@
+import { budgetQueries, buildOverview } from './budget.service';
 import { prisma } from '../config/prisma';
 import { Prisma } from '../generated/prisma/client';
 import { createHttpError } from '../middleware/error-handler';
@@ -11,7 +12,7 @@ type Monthly = Totals & { month: string };
 
 export async function getDashboard(userId: string, month: string) {
   const { months, start, end, historyStart } = monthWindow(month);
-  const [accounts, monthly, spending, recent] = await prisma.$transaction([
+  const [accounts, monthly, spending, recent, overall, categories] = await prisma.$transaction([
     // A missing user (stale token) and an existing user with no history are distinct.
     prisma.$queryRaw<AccountTotals[]>`
       SELECT COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'INCOME'), 0) AS income,
@@ -48,6 +49,7 @@ export async function getDashboard(userId: string, month: string) {
         category: { select: { id: true, name: true, icon: true, color: true } },
       },
     }),
+    ...budgetQueries(userId, start),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 
   if (!accounts[0]) throw createHttpError('Authentication required', 401);
@@ -56,7 +58,7 @@ export async function getDashboard(userId: string, month: string) {
 
   return {
     month,
-    budget: null,
+    budget: buildOverview(month, overall, categories, spending),
     summary: financialSummary(accounts[0], { income: accounts[0].priorIncome, expenses: accounts[0].priorExpenses }, selected),
     cashFlow: months.map(key => ({
       month: key,

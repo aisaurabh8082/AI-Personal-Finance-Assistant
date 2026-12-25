@@ -19,9 +19,12 @@ model User {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  categoriesInitializedAt DateTime? @map("categories_initialized_at")
-  categories   Category[]
-  transactions Transaction[]
+  notificationPreference  NotificationPreference?
+  categoriesInitializedAt DateTime?               @map("categories_initialized_at")
+  categories              Category[]
+  monthlyBudgets          MonthlyBudget[]
+  categoryBudgets         CategoryBudget[]
+  transactions            Transaction[]
 
   @@map("users")
 }
@@ -44,6 +47,8 @@ model Category {
   updatedAt    DateTime        @updatedAt @map("updated_at")
   user         User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   transactions Transaction[]
+
+  categoryBudgets CategoryBudget[]
 
   @@unique([id, userId, type])
   @@map("categories")
@@ -68,4 +73,50 @@ model Transaction {
   @@index([userId, type, transactionDate])
   @@index([categoryId])
   @@map("transactions")
+}
+
+model MonthlyBudget {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  month     DateTime @db.Date
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([userId, month])
+  @@map("monthly_budgets")
+}
+
+model CategoryBudget {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @map("user_id") @db.Uuid
+  categoryId   String          @map("category_id") @db.Uuid
+  categoryType TransactionType @default(EXPENSE) @map("category_type")
+  month        DateTime        @db.Date
+  amount       Decimal         @db.Decimal(14, 2)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  user         User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  category     Category        @relation(fields: [categoryId, userId, categoryType], references: [id, userId, type], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+  @@index([categoryId])
+  @@map("category_budgets")
+}
+
+model NotificationPreference {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String   @unique @map("user_id") @db.Uuid
+  soundEnabled         Boolean  @default(false) @map("sound_enabled")
+  warningSoundEnabled  Boolean  @default(true) @map("warning_sound_enabled")
+  criticalSoundEnabled Boolean  @default(true) @map("critical_sound_enabled")
+  toastEnabled         Boolean  @default(true) @map("toast_enabled")
+  volume               Int      @default(60)
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("notification_preferences")
 }
