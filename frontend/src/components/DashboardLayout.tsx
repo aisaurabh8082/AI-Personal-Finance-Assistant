@@ -5,7 +5,6 @@ import { ArrowLeftRight, ChartColumn, ChartPie, ChevronDown, LayoutDashboard, Lo
 import { useAuth } from '../hooks/useAuth'
 
 const upcoming = [
-  ['Financial Goals', Target],
   ['Analytics', ChartColumn], ['AI Assistant', Sparkles],
 ] as const
 
@@ -18,6 +17,7 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
       <NavLink to="/dashboard" onClick={close} aria-label="Overview" title="Overview"><LayoutDashboard /><span>Overview</span></NavLink>
       <NavLink to="/transactions" onClick={close} aria-label="Transactions" title="Transactions"><ArrowLeftRight /><span>Transactions</span></NavLink>
       <NavLink to="/budgets" onClick={close} aria-label="Budgets" title="Budgets"><ChartPie /><span>Budgets</span></NavLink>
+      <NavLink to="/goals" onClick={close} aria-label="Financial Goals" title="Financial Goals"><Target /><span>Financial Goals</span></NavLink>
       <NavLink to="/settings" onClick={close} aria-label="Settings" title="Settings"><Settings /><span>Settings</span></NavLink>
       {upcoming.map(([label, Icon]) => <button key={label} disabled title={label + ' · Coming soon'} aria-label={label + ' coming soon'}>
         <Icon /><span>{label}</span><small>Soon</small>

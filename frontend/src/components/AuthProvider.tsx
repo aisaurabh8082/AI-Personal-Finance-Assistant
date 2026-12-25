@@ -48,6 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [session.status, verifySession])
 
+  useEffect(() => {
+    if (session.status !== 'guest' && session.status !== 'authenticated') return
+    const keep = session.status === 'authenticated' ? 'goal-pending:' + session.user.id : ''
+    try {
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith('goal-pending:') && key !== keep) sessionStorage.removeItem(key)
+      }
+    } catch { /* Storage may be disabled. */ }
+  }, [session])
+
   async function change(input?: LoginInput) {
     if (changing.current) return
     changing.current = true

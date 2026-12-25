@@ -10,7 +10,12 @@ import { registerUser } from '../src/services/auth.service';
 afterAll(() => prisma.$disconnect());
 const path = '/api/settings/notifications';
 const origin = process.env.FRONTEND_ORIGIN!;
-const defaults = { soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60 };
+const defaults = {
+  goalMilestoneNotificationsEnabled: true,
+  goalMilestoneSoundEnabled: true,
+  goalDeadlineNotificationsEnabled: true,
+  goalDeadlineSoundEnabled: false,
+  goalShortfallNotificationsEnabled: true, soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60 };
 async function account(register = false) {
   const input = { email: randomUUID() + '@example.test', mobile: '9876543210', fullName: 'Test Member' };
   const { id } = register ? await registerUser({ ...input, password: 'Example123!', confirmPassword: 'Example123!', acceptTerms: true })
@@ -27,10 +32,10 @@ test('new and existing accounts read defaults without writes and retain isolated
     expect(await user.get()).toEqual(defaults);
     expect(await prisma.notificationPreference.count({ where: { userId: user.id } })).toBe(0);
   }
-  const changes = { volume: 0, soundEnabled: true, criticalSoundEnabled: false };
+  const changes = { goalDeadlineSoundEnabled: true, goalShortfallNotificationsEnabled: false, volume: 0, soundEnabled: true, criticalSoundEnabled: false };
   expect((await a.patch(changes).expect(200)).body.data.preferences).toEqual({ ...defaults, ...changes });
   await a.patch({ volume: 100, warningSoundEnabled: false, toastEnabled: false }).expect(200);
-  expect(await a.get()).toEqual({ ...changes, volume: 100, warningSoundEnabled: false, toastEnabled: false });
+  expect(await a.get()).toEqual({ ...defaults, ...changes, volume: 100, warningSoundEnabled: false, toastEnabled: false });
   expect(await b.get()).toEqual(defaults);
 });
 

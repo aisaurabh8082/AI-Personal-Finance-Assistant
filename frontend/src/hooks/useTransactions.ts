@@ -78,6 +78,7 @@ export function useTransactionMutations(onResult: MutationHandler) {
     setError('')
     try {
       const result = await write()
+      window.dispatchEvent(new Event('savings-changed'))
       if (mounted.current) onResult(result)
       else window.dispatchEvent(new Event('transactions-changed'))
     } catch (reason) {

@@ -1,4 +1,6 @@
-﻿import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useGoalNotifications, enabled, goalSound, severityRank } from '../hooks/useGoalNotifications'
+import { goalLink, type GoalNotice, type GoalNotices } from '../services/goal.service'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, CircleAlert, X } from 'lucide-react'
 import { NotificationContext, highestEnabled, transitions } from '../hooks/useNotifications'
@@ -9,14 +11,21 @@ import { createAlertSound, type AudioAvailability } from '../services/alertSound
 import { money, monthKey } from './finance'
 import '../styles/notifications.css'
 
-function Toast({ rows, dismiss }: { rows: BudgetAlert[], dismiss: () => void }) {
+type Notice = BudgetAlert | GoalNotice
+
+function Toast({ rows, dismiss }: { rows: Notice[], dismiss: () => void }) {
   useEffect(() => {
     const timer = window.setTimeout(dismiss, 9000)
     return () => clearTimeout(timer)
   }, [rows, dismiss])
   return <div className={'tx-notice budget-toast ' + rows[0].severity}>
-    <button aria-label="Dismiss budget notification" onClick={dismiss}><X size={18} /></button>
+    <button aria-label={'kind' in rows[0] ? 'Dismiss goal notification' : 'Dismiss budget notification'} onClick={dismiss}><X size={18} /></button>
     {rows.map(row => {
+      if ('kind' in row) return <div key={row.id}>
+        <strong>{row.title}</strong>
+        <div>{row.message} {row.allocationShortfall && money(row.allocationShortfall)}</div>
+        <Link to={goalLink(row)} onClick={dismiss}>View Goals</Link>
+      </div>
       const Icon = row.severity === 'WARNING' ? AlertTriangle : CircleAlert
       return <div key={row.id}>
         <strong><Icon size={16} aria-hidden /> {row.categoryName ?? 'Monthly budget'}</strong>
@@ -36,7 +45,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [revision, retry] = useState(0)
   const [availability, report] = useState<AudioAvailability>(() => typeof AudioContext === 'undefined' ? 'unsupported' : 'inactive')
   const [audio] = useState(() => createAlertSound(report))
-  const [toast, show] = useState<BudgetAlert[]>([])
+  const [toast, show] = useState<Notice[]>([])
   const dismiss = useCallback(() => show([]), [])
   const previous = useRef<BudgetOverview | undefined>(undefined)
   const session = useRef<AbortController | null>(null)
@@ -66,15 +75,32 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('click', unlock)
   }, [prefs, availability, audio])
 
+  const announce = useCallback((rows: GoalNotice[], current: GoalNotices) => {
+    if (!prefs) return
+    show(old => {
+      const kept = old.flatMap<Notice>(row => {
+        if (!('kind' in row)) return [row]
+        if (!enabled(row, prefs)) return []
+        if (row.kind === 'MILESTONE') return rows.some(r => r.goalId === row.goalId && r.kind === row.kind) ? [] : [row]
+        return current.alerts.filter(active => active.id === row.id)
+      })
+      return [...kept, ...(prefs.toastEnabled ? rows : [])].sort((a,b) => severityRank[a.severity] - severityRank[b.severity])
+    })
+    const sound = goalSound(rows, prefs)
+    if (sound) audio.play(sound, prefs.volume)
+  }, [prefs, audio])
+  const goals = useGoalNotifications(prefs, announce)
+
   const observe = useCallback((data: BudgetOverview) => {
     if (!prefs || data.month !== monthKey(new Date()) || data === previous.current) return
     const rows = transitions(previous.current, data)
     previous.current = data
     if (!rows.length) {
-      show(old => old.some(row => !data.alerts.some(active => active.id === row.id)) ? [] : old)
+      show(old => old.filter(row => 'kind' in row || data.alerts.some(active => active.id === row.id)))
       return
     }
-    if (prefs.toastEnabled) show(rows)
+    if (prefs.toastEnabled) show(old => [...old.filter(row => 'kind' in row), ...rows]
+      .sort((a,b) => severityRank[a.severity] - severityRank[b.severity]))
     const sound = highestEnabled(rows, prefs)
     if (sound) audio.play(sound, prefs.volume)
   }, [prefs, audio])
@@ -94,7 +120,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }
 
   return <NotificationContext.Provider value={{
-    prefs, error, retry: () => { setError(''); retry(n => n + 1) }, save, observe,
+    goals, prefs, error, retry: () => { setError(''); retry(n => n + 1) }, save, observe,
     availability, activate: audio.activate,
     preview: async (kind, volume) => {
       if (volume && await audio.activate()) { audio.stop(); audio.play(kind, volume) }

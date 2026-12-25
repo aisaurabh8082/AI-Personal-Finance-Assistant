@@ -246,6 +246,125 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntFilter<$PrismaModel>
 }
 
+export type EnumGoalCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalCategory | Prisma.EnumGoalCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel> | $Enums.GoalCategory
+}
+
+export type EnumGoalPriorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalPriority | Prisma.EnumGoalPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel> | $Enums.GoalPriority
+}
+
+export type EnumGoalLifecycleStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalLifecycleStatus | Prisma.EnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel> | $Enums.GoalLifecycleStatus
+}
+
+export type EnumGoalCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalCategory | Prisma.EnumGoalCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalCategoryWithAggregatesFilter<$PrismaModel> | $Enums.GoalCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel>
+}
+
+export type EnumGoalPriorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalPriority | Prisma.EnumGoalPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalPriorityWithAggregatesFilter<$PrismaModel> | $Enums.GoalPriority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel>
+}
+
+export type EnumGoalLifecycleStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalLifecycleStatus | Prisma.EnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalLifecycleStatusWithAggregatesFilter<$PrismaModel> | $Enums.GoalLifecycleStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel>
+}
+
+export type EnumGoalContributionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalContributionType | Prisma.EnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel> | $Enums.GoalContributionType
+}
+
+export type EnumGoalContributionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalContributionType | Prisma.EnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalContributionTypeWithAggregatesFilter<$PrismaModel> | $Enums.GoalContributionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel>
+}
+
+export type JsonFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+    Required<JsonFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+export type JsonFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type JsonWithAggregatesFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+    Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedJsonFilter<$PrismaModel>
+  _max?: Prisma.NestedJsonFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -487,6 +606,98 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type NestedEnumGoalCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalCategory | Prisma.EnumGoalCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel> | $Enums.GoalCategory
+}
+
+export type NestedEnumGoalPriorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalPriority | Prisma.EnumGoalPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel> | $Enums.GoalPriority
+}
+
+export type NestedEnumGoalLifecycleStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalLifecycleStatus | Prisma.EnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel> | $Enums.GoalLifecycleStatus
+}
+
+export type NestedEnumGoalCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalCategory | Prisma.EnumGoalCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalCategory[] | Prisma.ListEnumGoalCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalCategoryWithAggregatesFilter<$PrismaModel> | $Enums.GoalCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumGoalPriorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalPriority | Prisma.EnumGoalPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalPriority[] | Prisma.ListEnumGoalPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalPriorityWithAggregatesFilter<$PrismaModel> | $Enums.GoalPriority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalPriorityFilter<$PrismaModel>
+}
+
+export type NestedEnumGoalLifecycleStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalLifecycleStatus | Prisma.EnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalLifecycleStatus[] | Prisma.ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalLifecycleStatusWithAggregatesFilter<$PrismaModel> | $Enums.GoalLifecycleStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalLifecycleStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumGoalContributionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalContributionType | Prisma.EnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel> | $Enums.GoalContributionType
+}
+
+export type NestedEnumGoalContributionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalContributionType | Prisma.EnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalContributionType[] | Prisma.ListEnumGoalContributionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalContributionTypeWithAggregatesFilter<$PrismaModel> | $Enums.GoalContributionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalContributionTypeFilter<$PrismaModel>
+}
+
+export type NestedJsonFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+    Required<NestedJsonFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+export type NestedJsonFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
 

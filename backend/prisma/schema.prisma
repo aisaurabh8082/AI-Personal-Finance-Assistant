@@ -25,6 +25,8 @@ model User {
   monthlyBudgets          MonthlyBudget[]
   categoryBudgets         CategoryBudget[]
   transactions            Transaction[]
+  financialGoals          FinancialGoal[]
+  goalContributions       GoalContribution[]
 
   @@map("users")
 }
@@ -107,16 +109,120 @@ model CategoryBudget {
 }
 
 model NotificationPreference {
-  id                   String   @id @default(uuid()) @db.Uuid
-  userId               String   @unique @map("user_id") @db.Uuid
-  soundEnabled         Boolean  @default(false) @map("sound_enabled")
-  warningSoundEnabled  Boolean  @default(true) @map("warning_sound_enabled")
-  criticalSoundEnabled Boolean  @default(true) @map("critical_sound_enabled")
-  toastEnabled         Boolean  @default(true) @map("toast_enabled")
-  volume               Int      @default(60)
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  goalMilestoneNotificationsEnabled Boolean  @default(true) @map("goal_milestone_notifications_enabled")
+  goalMilestoneSoundEnabled         Boolean  @default(true) @map("goal_milestone_sound_enabled")
+  goalDeadlineNotificationsEnabled  Boolean  @default(true) @map("goal_deadline_notifications_enabled")
+  goalDeadlineSoundEnabled          Boolean  @default(false) @map("goal_deadline_sound_enabled")
+  goalShortfallNotificationsEnabled Boolean  @default(true) @map("goal_shortfall_notifications_enabled")
+  id                                String   @id @default(uuid()) @db.Uuid
+  userId                            String   @unique @map("user_id") @db.Uuid
+  soundEnabled                      Boolean  @default(false) @map("sound_enabled")
+  warningSoundEnabled               Boolean  @default(true) @map("warning_sound_enabled")
+  criticalSoundEnabled              Boolean  @default(true) @map("critical_sound_enabled")
+  toastEnabled                      Boolean  @default(true) @map("toast_enabled")
+  volume                            Int      @default(60)
+  createdAt                         DateTime @default(now()) @map("created_at")
+  updatedAt                         DateTime @updatedAt @map("updated_at")
+  user                              User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@map("notification_preferences")
+}
+
+enum GoalCategory {
+  VEHICLE
+  PROPERTY
+  TRAVEL
+  EMERGENCY_FUND
+  EDUCATION
+  RETIREMENT
+  WEDDING
+  BUSINESS
+  OTHER
+}
+
+enum GoalPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum GoalLifecycleStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum GoalContributionType {
+  CONTRIBUTION
+  WITHDRAWAL
+}
+
+model FinancialGoal {
+  milestones      GoalMilestone[]
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  name            String              @db.VarChar(100)
+  description     String?             @db.VarChar(500)
+  category        GoalCategory
+  targetAmount    Decimal             @map("target_amount") @db.Decimal(14, 2)
+  targetDate      DateTime            @map("target_date") @db.Date
+  priority        GoalPriority        @default(MEDIUM)
+  lifecycleStatus GoalLifecycleStatus @default(ACTIVE) @map("lifecycle_status")
+  archivedAt      DateTime?           @map("archived_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  user            User                @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  contributions   GoalContribution[]
+
+  @@unique([id, userId])
+  @@index([userId, lifecycleStatus])
+  @@index([userId, targetDate])
+  @@map("financial_goals")
+}
+
+model GoalContribution {
+  receipt          GoalReceipt?
+  id               String               @id @default(uuid()) @db.Uuid
+  goalId           String               @map("goal_id") @db.Uuid
+  userId           String               @map("user_id") @db.Uuid
+  type             GoalContributionType
+  amount           Decimal              @db.Decimal(14, 2)
+  contributionDate DateTime             @map("contribution_date") @db.Date
+  notes            String?              @db.VarChar(500)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  goal             FinancialGoal        @relation(fields: [goalId, userId], references: [id, userId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([goalId, contributionDate])
+  @@index([userId, contributionDate])
+  @@map("goal_contributions")
+}
+
+model GoalReceipt {
+  userId      String           @map("user_id") @db.Uuid
+  key         String           @db.VarChar(128)
+  fingerprint String           @db.VarChar(64)
+  entryId     String           @unique @map("entry_id") @db.Uuid
+  response    Json
+  entry       GoalContribution @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([userId, key])
+  @@map("goal_receipts")
+}
+
+model GoalMilestone {
+  id                           String        @id @default(uuid()) @db.Uuid
+  userId                       String        @map("user_id") @db.Uuid
+  goalId                       String        @map("goal_id") @db.Uuid
+  milestonePercentage          Int           @map("milestone_percentage")
+  /// Null for silent baselines whose historical crossing time is unknown.
+  achievedAt                   DateTime?     @map("achieved_at")
+  allocatedAmountAtAchievement Decimal       @map("allocated_amount_at_achievement") @db.Decimal(14, 2)
+  targetAmountAtAchievement    Decimal       @map("target_amount_at_achievement") @db.Decimal(14, 2)
+  goal                         FinancialGoal @relation(fields: [goalId, userId], references: [id, userId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([goalId, milestonePercentage])
+  @@index([userId, achievedAt])
+  @@map("goal_milestones")
 }

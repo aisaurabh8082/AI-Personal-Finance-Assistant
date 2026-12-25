@@ -1,3 +1,4 @@
+import { goalOverview } from './goal-notifications';
 import { budgetQueries, buildOverview } from './budget.service';
 import { prisma } from '../config/prisma';
 import { Prisma } from '../generated/prisma/client';
@@ -58,6 +59,7 @@ export async function getDashboard(userId: string, month: string) {
 
   return {
     month,
+    financialGoals: await goalOverview(userId),
     budget: buildOverview(month, overall, categories, spending),
     summary: financialSummary(accounts[0], { income: accounts[0].priorIncome, expenses: accounts[0].priorExpenses }, selected),
     cashFlow: months.map(key => ({

@@ -21,3 +21,7 @@ export function categoryColor({ category }: SpendingCategory, index: number) {
   return category.color && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(category.color)
     ? category.color : palette[index % palette.length]
 }
+
+export function amount(value?: string | null) {
+  return value == null ? 'Unavailable' : money(value)
+}

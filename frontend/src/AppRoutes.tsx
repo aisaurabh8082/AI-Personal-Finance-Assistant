@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Settings from './pages/Settings'
 import Budgets from './pages/Budgets'
+import Goals from './pages/Goals'
 import Transactions from './pages/Transactions'
 import Register from './pages/Register'
 
@@ -21,6 +22,7 @@ export function AppRoutes() {
             <Route path="/register" element={<Register />} />
           </Route>
           <Route element={<ProtectedRoute />}>
+            <Route path="/goals" element={<Goals />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/budgets" element={<Budgets />} />
             <Route path="/transactions" element={<Transactions />} />

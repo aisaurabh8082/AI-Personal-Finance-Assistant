@@ -19,8 +19,13 @@ export function useDashboard(month: string) {
     const invalidate = (event: Event) => {
       if ((event as CustomEvent<string>).detail === month) setRevision(n => n + 1)
     }
+    const update = () => setRevision(n => n + 1)
+    window.addEventListener('goals-changed', update)
     window.addEventListener('budget-changed', invalidate)
-    return () => window.removeEventListener('budget-changed', invalidate)
+    return () => {
+      window.removeEventListener('budget-changed', invalidate)
+      window.removeEventListener('goals-changed', update)
+    }
   }, [month, setRevision])
   const pending = !!key && current?.revision !== revision
 

@@ -402,7 +402,11 @@ export const ModelName = {
   Transaction: 'Transaction',
   MonthlyBudget: 'MonthlyBudget',
   CategoryBudget: 'CategoryBudget',
-  NotificationPreference: 'NotificationPreference'
+  NotificationPreference: 'NotificationPreference',
+  FinancialGoal: 'FinancialGoal',
+  GoalContribution: 'GoalContribution',
+  GoalReceipt: 'GoalReceipt',
+  GoalMilestone: 'GoalMilestone'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "category" | "transaction" | "monthlyBudget" | "categoryBudget" | "notificationPreference"
+    modelProps: "user" | "category" | "transaction" | "monthlyBudget" | "categoryBudget" | "notificationPreference" | "financialGoal" | "goalContribution" | "goalReceipt" | "goalMilestone"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +870,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FinancialGoal: {
+      payload: Prisma.$FinancialGoalPayload<ExtArgs>
+      fields: Prisma.FinancialGoalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FinancialGoalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FinancialGoalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        findFirst: {
+          args: Prisma.FinancialGoalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FinancialGoalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        findMany: {
+          args: Prisma.FinancialGoalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>[]
+        }
+        create: {
+          args: Prisma.FinancialGoalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        createMany: {
+          args: Prisma.FinancialGoalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FinancialGoalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>[]
+        }
+        delete: {
+          args: Prisma.FinancialGoalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        update: {
+          args: Prisma.FinancialGoalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        deleteMany: {
+          args: Prisma.FinancialGoalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FinancialGoalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FinancialGoalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>[]
+        }
+        upsert: {
+          args: Prisma.FinancialGoalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialGoalPayload>
+        }
+        aggregate: {
+          args: Prisma.FinancialGoalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFinancialGoal>
+        }
+        groupBy: {
+          args: Prisma.FinancialGoalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FinancialGoalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FinancialGoalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FinancialGoalCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoalContribution: {
+      payload: Prisma.$GoalContributionPayload<ExtArgs>
+      fields: Prisma.GoalContributionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoalContributionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoalContributionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        findFirst: {
+          args: Prisma.GoalContributionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoalContributionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        findMany: {
+          args: Prisma.GoalContributionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>[]
+        }
+        create: {
+          args: Prisma.GoalContributionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        createMany: {
+          args: Prisma.GoalContributionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoalContributionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>[]
+        }
+        delete: {
+          args: Prisma.GoalContributionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        update: {
+          args: Prisma.GoalContributionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoalContributionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoalContributionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoalContributionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoalContributionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalContributionPayload>
+        }
+        aggregate: {
+          args: Prisma.GoalContributionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoalContribution>
+        }
+        groupBy: {
+          args: Prisma.GoalContributionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalContributionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoalContributionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalContributionCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoalReceipt: {
+      payload: Prisma.$GoalReceiptPayload<ExtArgs>
+      fields: Prisma.GoalReceiptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoalReceiptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoalReceiptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        findFirst: {
+          args: Prisma.GoalReceiptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoalReceiptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        findMany: {
+          args: Prisma.GoalReceiptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>[]
+        }
+        create: {
+          args: Prisma.GoalReceiptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        createMany: {
+          args: Prisma.GoalReceiptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoalReceiptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>[]
+        }
+        delete: {
+          args: Prisma.GoalReceiptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        update: {
+          args: Prisma.GoalReceiptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoalReceiptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoalReceiptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoalReceiptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoalReceiptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalReceiptPayload>
+        }
+        aggregate: {
+          args: Prisma.GoalReceiptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoalReceipt>
+        }
+        groupBy: {
+          args: Prisma.GoalReceiptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalReceiptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoalReceiptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalReceiptCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoalMilestone: {
+      payload: Prisma.$GoalMilestonePayload<ExtArgs>
+      fields: Prisma.GoalMilestoneFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoalMilestoneFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoalMilestoneFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        findFirst: {
+          args: Prisma.GoalMilestoneFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoalMilestoneFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        findMany: {
+          args: Prisma.GoalMilestoneFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>[]
+        }
+        create: {
+          args: Prisma.GoalMilestoneCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        createMany: {
+          args: Prisma.GoalMilestoneCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoalMilestoneCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>[]
+        }
+        delete: {
+          args: Prisma.GoalMilestoneDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        update: {
+          args: Prisma.GoalMilestoneUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        deleteMany: {
+          args: Prisma.GoalMilestoneDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoalMilestoneUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoalMilestoneUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>[]
+        }
+        upsert: {
+          args: Prisma.GoalMilestoneUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalMilestonePayload>
+        }
+        aggregate: {
+          args: Prisma.GoalMilestoneAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoalMilestone>
+        }
+        groupBy: {
+          args: Prisma.GoalMilestoneGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalMilestoneGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoalMilestoneCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalMilestoneCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -978,6 +1278,11 @@ export type CategoryBudgetScalarFieldEnum = (typeof CategoryBudgetScalarFieldEnu
 
 
 export const NotificationPreferenceScalarFieldEnum = {
+  goalMilestoneNotificationsEnabled: 'goalMilestoneNotificationsEnabled',
+  goalMilestoneSoundEnabled: 'goalMilestoneSoundEnabled',
+  goalDeadlineNotificationsEnabled: 'goalDeadlineNotificationsEnabled',
+  goalDeadlineSoundEnabled: 'goalDeadlineSoundEnabled',
+  goalShortfallNotificationsEnabled: 'goalShortfallNotificationsEnabled',
   id: 'id',
   userId: 'userId',
   soundEnabled: 'soundEnabled',
@@ -992,12 +1297,76 @@ export const NotificationPreferenceScalarFieldEnum = {
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
+export const FinancialGoalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  targetAmount: 'targetAmount',
+  targetDate: 'targetDate',
+  priority: 'priority',
+  lifecycleStatus: 'lifecycleStatus',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FinancialGoalScalarFieldEnum = (typeof FinancialGoalScalarFieldEnum)[keyof typeof FinancialGoalScalarFieldEnum]
+
+
+export const GoalContributionScalarFieldEnum = {
+  id: 'id',
+  goalId: 'goalId',
+  userId: 'userId',
+  type: 'type',
+  amount: 'amount',
+  contributionDate: 'contributionDate',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoalContributionScalarFieldEnum = (typeof GoalContributionScalarFieldEnum)[keyof typeof GoalContributionScalarFieldEnum]
+
+
+export const GoalReceiptScalarFieldEnum = {
+  userId: 'userId',
+  key: 'key',
+  fingerprint: 'fingerprint',
+  entryId: 'entryId',
+  response: 'response'
+} as const
+
+export type GoalReceiptScalarFieldEnum = (typeof GoalReceiptScalarFieldEnum)[keyof typeof GoalReceiptScalarFieldEnum]
+
+
+export const GoalMilestoneScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  goalId: 'goalId',
+  milestonePercentage: 'milestonePercentage',
+  achievedAt: 'achievedAt',
+  allocatedAmountAtAchievement: 'allocatedAmountAtAchievement',
+  targetAmountAtAchievement: 'targetAmountAtAchievement'
+} as const
+
+export type GoalMilestoneScalarFieldEnum = (typeof GoalMilestoneScalarFieldEnum)[keyof typeof GoalMilestoneScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1014,6 +1383,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1096,6 +1474,76 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalCategory'
+ */
+export type EnumGoalCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalCategory[]'
+ */
+export type ListEnumGoalCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalPriority'
+ */
+export type EnumGoalPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalPriority'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalPriority[]'
+ */
+export type ListEnumGoalPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalPriority[]'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalLifecycleStatus'
+ */
+export type EnumGoalLifecycleStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalLifecycleStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalLifecycleStatus[]'
+ */
+export type ListEnumGoalLifecycleStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalLifecycleStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalContributionType'
+ */
+export type EnumGoalContributionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalContributionType'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalContributionType[]'
+ */
+export type ListEnumGoalContributionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalContributionType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -1269,6 +1717,10 @@ export type GlobalOmitConfig = {
   monthlyBudget?: Prisma.MonthlyBudgetOmit
   categoryBudget?: Prisma.CategoryBudgetOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
+  financialGoal?: Prisma.FinancialGoalOmit
+  goalContribution?: Prisma.GoalContributionOmit
+  goalReceipt?: Prisma.GoalReceiptOmit
+  goalMilestone?: Prisma.GoalMilestoneOmit
 }
 
 /* Types for Logging */

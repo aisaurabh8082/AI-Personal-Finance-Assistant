@@ -1,4 +1,6 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { enabled, severityRank } from '../hooks/useGoalNotifications'
+import { goalLink } from '../services/goal.service'
+import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Bell, CircleAlert, WalletCards } from 'lucide-react'
 import { Link } from 'react-router'
 import { useNotifications } from '../hooks/useNotifications'
@@ -20,16 +22,20 @@ export function BudgetAlerts({ data, close }: { data: BudgetOverview, close?: ()
     {!alerts.length && <p>{data.overallBudget || data.categoryBudgetCount
       ? 'All configured budgets are on track.' : 'Set a budget to receive spending alerts.'}</p>}
     {alerts.map(row => {
-      const critical = row.severity === 'CRITICAL'
-      const Icon = critical ? CircleAlert : AlertTriangle
-      return <Link key={row.id} className={'budget-alert ' + row.severity} to={link(data.month, row.budgetId)} onClick={close}>
-        <span><Icon size={16} aria-hidden /> {critical ? 'Critical' : 'Warning'} &middot; {row.month}</span>
-        <strong>{row.title}</strong>
-        <span>{row.message}</span>
-        <b>{row.utilization}% used &middot; {row.exceededAmount ? money(row.exceededAmount) + ' over' : money(row.remaining) + ' remaining'}</b>
-      </Link>
+      return <BudgetAlertLink key={row.id} row={row} close={close} />
     })}
   </section>
+}
+
+function BudgetAlertLink({ row, close }: { row: BudgetOverview['alerts'][number], close?: () => void }) {
+  const critical = row.severity === 'CRITICAL'
+  const Icon = critical ? CircleAlert : AlertTriangle
+  return <Link className={'budget-alert ' + row.severity} to={link(row.month, row.budgetId)} onClick={close}>
+    <span><Icon size={16} aria-hidden /> {critical ? 'Critical' : 'Warning'} &middot; {row.month}</span>
+    <strong>{row.title}</strong>
+    <span>{row.message}</span>
+    <b>{row.utilization}% used &middot; {row.exceededAmount ? money(row.exceededAmount) + ' over' : money(row.remaining) + ' remaining'}</b>
+  </Link>
 }
 
 export function DashboardBudget({ data }: { data: BudgetOverview }) {
@@ -70,8 +76,15 @@ export function BudgetBell({ source }: { source?: AlertSource }) {
   const shared = source?.month === current ? source : undefined
   const standalone = useBudgets(shared ? '' : current)
   const { data, loading, refreshing, error, refresh } = shared ?? standalone
-  const count = data?.alerts.length
-  const { observe } = useNotifications()
+  const { observe, prefs, goals } = useNotifications()
+  const [filter, choose] = useState('All')
+  const active = goals.data?.alerts.filter(row => prefs && enabled(row, prefs)) ?? []
+  const events = prefs?.goalMilestoneNotificationsEnabled ? goals.data?.achievements ?? [] : []
+  const count = (data?.alerts.length ?? 0) + active.length
+  const items = [...(filter === 'Goals' ? [] : data?.alerts ?? []),
+    ...(filter === 'Budgets' ? [] : [...active, ...events])]
+    .sort((a,b) => severityRank[a.severity] - severityRank[b.severity])
+  const close = () => toggle(false)
   useEffect(() => {
     if (data && !refreshing && !error) observe(data)
   }, [data, refreshing, error, observe])
@@ -92,14 +105,33 @@ export function BudgetBell({ source }: { source?: AlertSource }) {
   return <div ref={root} className="budget-bell" onKeyDown={event => {
     if (event.key === 'Escape') { toggle(false); trigger.current?.focus() }
   }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) toggle(false) }}>
-    <button ref={trigger} aria-label={'Current budget alerts' + (count ? ', ' + count + ' active' : '')}
+    <button ref={trigger} aria-label={(active.length || events.length ? 'Current budget and goal alerts' : 'Current budget alerts') + (count ? ', ' + count + ' active' : '')}
       aria-expanded={open} aria-busy={loading || refreshing} onClick={() => toggle(!open)}>
       <Bell />{!!count && <span>{count}</span>}
     </button>
     {open && <div className="panel budget-dropdown">
       {(loading || refreshing) && <p role="status">{loading ? 'Loading alerts...' : 'Refreshing alerts...'}</p>}
       {error && <div role="alert">{error}<button onClick={refresh}>Retry</button></div>}
-      {data && <BudgetAlerts data={data} close={() => toggle(false)} />}
+      <div className="notice-tabs" role="group" aria-label="Notification filters">
+        {['All','Budgets','Goals'].map(label => <button key={label} aria-pressed={filter === label}
+          onClick={() => choose(label)}>{label}</button>)}
+      </div>
+      {filter !== 'Budgets' && goals.error && <p>{goals.error} <button onClick={goals.refresh}>Retry goals</button></p>}
+      <small>{count} active alerts · {events.length} recent achievements</small>
+      <section className="budget-alerts" aria-label="Notifications">
+        {items.map(row => 'kind' in row
+          ? <Link key={row.id} className={'budget-alert ' + row.severity} to={goalLink(row)} onClick={close}>
+            <span>{row.severity.toLowerCase()} · Goals</span><strong>{row.title}</strong>
+            <span>{row.message}</span>
+            {row.allocationShortfall && <b>{money(row.allocationShortfall)} shortfall</b>}
+            {row.remainingAmount && <b>{money(row.remainingAmount)} remaining</b>}
+            {row.achievedAt && <time dateTime={row.achievedAt}>{new Date(row.achievedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</time>}
+          </Link>
+          : <BudgetAlertLink key={row.id} row={row} close={close} />)}
+      </section>
+      {!items.length && data && filter !== 'Goals' && <BudgetAlerts data={data} close={close} />}
+      {!items.length && filter === 'Goals' && goals.data && <p>No goal notifications.</p>}
+      <Link to="/goals" onClick={close}>View All Goals</Link>{' · '}
       <Link to={link(current)} onClick={() => toggle(false)}>View All Budgets</Link>
     </div>}
   </div>

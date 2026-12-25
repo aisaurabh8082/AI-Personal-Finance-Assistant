@@ -47,3 +47,23 @@ export type CategoryBudget = Prisma.CategoryBudgetModel
  * 
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model FinancialGoal
+ * 
+ */
+export type FinancialGoal = Prisma.FinancialGoalModel
+/**
+ * Model GoalContribution
+ * 
+ */
+export type GoalContribution = Prisma.GoalContributionModel
+/**
+ * Model GoalReceipt
+ * 
+ */
+export type GoalReceipt = Prisma.GoalReceiptModel
+/**
+ * Model GoalMilestone
+ * 
+ */
+export type GoalMilestone = Prisma.GoalMilestoneModel

@@ -15,3 +15,44 @@ export const TransactionType = {
 } as const
 
 export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType]
+
+
+export const GoalCategory = {
+  VEHICLE: 'VEHICLE',
+  PROPERTY: 'PROPERTY',
+  TRAVEL: 'TRAVEL',
+  EMERGENCY_FUND: 'EMERGENCY_FUND',
+  EDUCATION: 'EDUCATION',
+  RETIREMENT: 'RETIREMENT',
+  WEDDING: 'WEDDING',
+  BUSINESS: 'BUSINESS',
+  OTHER: 'OTHER'
+} as const
+
+export type GoalCategory = (typeof GoalCategory)[keyof typeof GoalCategory]
+
+
+export const GoalPriority = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+} as const
+
+export type GoalPriority = (typeof GoalPriority)[keyof typeof GoalPriority]
+
+
+export const GoalLifecycleStatus = {
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type GoalLifecycleStatus = (typeof GoalLifecycleStatus)[keyof typeof GoalLifecycleStatus]
+
+
+export const GoalContributionType = {
+  CONTRIBUTION: 'CONTRIBUTION',
+  WITHDRAWAL: 'WITHDRAWAL'
+} as const
+
+export type GoalContributionType = (typeof GoalContributionType)[keyof typeof GoalContributionType]
