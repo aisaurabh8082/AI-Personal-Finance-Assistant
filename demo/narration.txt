@@ -1,0 +1,69 @@
+1 Welcome to A I Personal Finance Assistant. Let's follow one month of Anaya's money, from payday to planning a trip.
+9 We'll start with a fictional account. The recording hides the contact details and password.
+16 Anaya's passwords don't match. The form also shows which password rules she still needs to meet.
+24 With the details corrected and the terms accepted, she can register.
+31 An incorrect password keeps the dashboard locked.
+37 After sign in, the server uses a secure session token in an H T T P only cookie.
+45 This is a fresh account. The balance is zero, and there's no spending history yet.
+53 Watch these charts as we add income and expenses. We'll come back to budgets and goals shortly.
+63 First, let's record a salary of one hundred and twenty five thousand rupees.
+71 A freelance design project brings in another twenty five thousand. That gives Anaya a total income of one hundred and fifty thousand rupees.
+83 Switching to expenses changes the category choices. Rent is the largest bill this month, at twenty thousand rupees.
+92 Groceries and shopping are separate, so we can compare them against different spending limits later.
+101 We'll also record transport, a dental checkup, and concert tickets.
+111 With fifty thousand rupees spent, Anaya has a hundred thousand left. That's two thirds of her income.
+121 Let's find the rent payment by typing part of its description. We can also separate income from expenses.
+132 For a narrower search, choose a category, or combine a date range with minimum and maximum amounts.
+142 Four entries match. Sorting by amount makes the largest payment easy to spot.
+150 These three temporary fares take the list past ten entries, so we can check the second page.
+163 Back on the first page, let's find the fares again and correct one amount.
+172 Each deletion needs confirmation. Removing the examples brings us back to the original eight transactions.
+182 Anaya can create a category of her own, choose an icon, and change its name later.
+192 Archiving hides the category from new entries while preserving its history. Here we restore it.
+202 To compare months, we'll enter two fictional payments from last month. One brings money in, and the other takes the same amount out.
+216 The month selector lets us look back. Six thousand rupees came in and six thousand went out, leaving a zero opening balance for this month.
+230 Back in the current month, rent alone accounts for forty percent of spending.
+238 Let's set a monthly budget of sixty thousand rupees. With fifty thousand already spent, ten thousand remains.
+249 Housing has used eighty percent of its limit. The warning gives Anaya time to adjust her spending.
+259 Groceries have reached the same percentage, even though the amounts are much smaller.
+269 Shopping is already two thousand rupees over budget. Notice the critical alert.
+279 Transport is still on track. Five thousand spent leaves three thousand available.
+288 We'll use a temporary healthcare budget to show exactly what happens at the limit.
+297 Lowering the limit to match the dental bill changes the status to limit reached.
+305 Now we can remove that temporary budget. The dental bill stays in the transaction history.
+315 What could Anaya do with her savings? Let's start with a car. The target date determines how much she needs to set aside each month.
+327 She reserves forty thousand rupees for the car. This moves existing savings into a goal, so monthly expenses stay the same.
+340 Next, thirty thousand goes into an emergency fund.
+350 Another twenty thousand is reserved for a trip to Singapore and Malaysia.
+361 That leaves ten thousand available. Watch what happens when she tries to add fifteen thousand to the car fund.
+371 The form stops her from allocating more than she has. A withdrawal frees up money without counting it as income.
+382 Let's put the money back and check the history. We can isolate withdrawals to see exactly what was released.
+393 Anaya can edit a goal or pause it. While paused, it won't accept new contributions.
+404 After resuming the goal, we can find it by name or filter the list by priority.
+416 Let's use a temporary camera goal to see how milestones work. The target is ten thousand rupees.
+426 Each deposit is worth a quarter of the target. Here's the halfway point.
+436 One more deposit takes us to seventy five percent.
+446 The final deposit completes the goal. Look for the celebration and the completed status.
+455 Refreshing keeps the progress, without replaying the earlier notifications.
+465 Now we'll withdraw the last payment and put it back. Crossing the same threshold again doesn't earn another award.
+479 Archiving the camera goal releases all ten thousand rupees. We can still open the archived record and review its history.
+497 Deadlines help Anaya decide which goal needs attention first. We'll compare three examples, starting with one due in twenty two days.
+509 A closer deadline raises a warning. A goal due today gets a critical reminder.
+523 The workshop pass is a test record due yesterday. It shows an overdue reminder using the real calendar.
+533 What if an unexpected bill changes the picture? This expense reduces savings to eighty thousand rupees.
+543 Ninety thousand is still allocated. The dashboard flags the ten thousand rupee shortfall, and new contributions are blocked.
+557 We'll remove the example bill. The savings balance recovers, and Anaya can contribute again.
+569 The bell brings budget warnings and goal reminders together. Use the tabs to focus on one group at a time.
+580 Recent achievements appear here too. Selecting a reminder takes us straight to the relevant goal.
+592 Let's archive the temporary deadline examples, keeping the three original plans active.
+612 In settings, Anaya can choose which alerts appear and which play a sound. The application sounds are muted in this tour.
+624 Milestones, deadlines and allocation shortfalls each have their own controls.
+635 Let's set the volume to forty percent, try the preview buttons, and save these preferences.
+648 After a refresh, the numbers still agree. Anaya saved one hundred thousand rupees, or sixty six point six seven percent of her income.
+659 The charts show where her money went. The recent transactions below provide the individual payments.
+667 She's used just over eighty three percent of the monthly budget.
+674 Her three goals are six percent funded, with ten thousand rupees still available to allocate.
+683 Here's the same dashboard on a tablet. On a phone, the navigation moves into a drawer.
+695 Signing out closes access to private pages. Even a direct link to financial goals takes us back to sign in.
+706 After signing in again, Anaya gets her dashboard back. The volume setting is still at forty percent.
+721 What's next? The roadmap includes an A I chat assistant, financial insights, and forecasting. These features are planned for future releases. Thanks for watching.
