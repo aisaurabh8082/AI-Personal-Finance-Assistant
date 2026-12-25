@@ -1,4 +1,5 @@
-﻿import { createContext, useContext } from 'react'
+import type { useGoalNotifications } from './useGoalNotifications'
+import { createContext, useContext } from 'react'
 import type { BudgetOverview, BudgetAlert, BudgetStatus } from '../services/budget.service'
 import type { Preferences } from '../services/notification.service'
 import type { AudioAvailability, Sound } from '../services/alertSound'
@@ -21,6 +22,7 @@ export function highestEnabled(rows: BudgetAlert[], prefs: Preferences) {
 }
 
 type Notifications = {
+  goals: ReturnType<typeof useGoalNotifications>
   prefs?: Preferences
   error: string
   retry: () => void

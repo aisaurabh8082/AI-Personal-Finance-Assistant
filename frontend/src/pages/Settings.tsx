@@ -45,14 +45,14 @@ function PreferenceForm({ initial }: { initial: Preferences }) {
     finally { pending(false); lock.current = false }
   }}>
     <h2><Bell /> Notification Preferences</h2>
-    <p>Choose how to hear about current-month spending limits. Budget cards and the bell always stay visible.</p>
+    <p>Choose how to hear about spending limits and financial goals. Budget cards and the bell always stay visible.</p>
     <fieldset disabled={busy}>
       {toggle('toastEnabled', 'Enable toast notifications')}
       {toggle('soundEnabled', 'Enable sound alerts')}
       <fieldset disabled={!values.soundEnabled}>
         {toggle('warningSoundEnabled', 'Enable warning sound')}
         {toggle('criticalSoundEnabled', 'Enable critical sound')}
-        <small>Critical sound applies when a limit is reached or exceeded.</small>
+        <small>Critical sound applies to budget limits, urgent deadlines and allocation shortfalls.</small>
         <label className="preference-row" htmlFor="volume">Volume <b>{values.volume}%</b></label>
         <input id="volume" type="range" min="0" max="100" step="1" value={values.volume}
           aria-valuetext={values.volume + '%'} onChange={event => change({ volume: event.target.valueAsNumber })} />
@@ -66,6 +66,14 @@ function PreferenceForm({ initial }: { initial: Preferences }) {
               <button type="button" onClick={() => void activate()}>Activate sound</button>
             </>}
         </div>}
+      </fieldset>
+      <h3>Financial Goal Notifications</h3>
+      {toggle('goalMilestoneNotificationsEnabled', 'Milestone celebrations')}
+      {toggle('goalDeadlineNotificationsEnabled', 'Deadline reminders')}
+      {toggle('goalShortfallNotificationsEnabled', 'Allocation shortfall alerts')}
+      <fieldset disabled={!values.soundEnabled}>
+        {toggle('goalMilestoneSoundEnabled', 'Milestone sound')}
+        {toggle('goalDeadlineSoundEnabled', 'Deadline sound')}
       </fieldset>
       <div className="actions">
         <button className="add">{busy ? 'Saving...' : 'Save Preferences'}</button>

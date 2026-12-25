@@ -1,3 +1,4 @@
+import { DashboardGoals } from '../components/DashboardGoals'
 import type { MutationResult } from '../hooks/useTransactions'
 import { useEffect, useState } from 'react'
 import { DashboardTransaction } from '../components/CategoryManager'
@@ -76,6 +77,7 @@ export default function Dashboard() {
         <RecentTransactions rows={data.recentTransactions} />
         <DashboardBudget data={data.budget} />
       </div>
+      <DashboardGoals data={data.financialGoals} retry={refresh} />
     </>}
     <section className="panel panel-heading"><h3><Sparkles size={18} /> AI Financial Insights</h3><small>Coming soon</small></section>
   </DashboardLayout>

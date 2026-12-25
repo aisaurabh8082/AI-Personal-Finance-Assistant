@@ -1,10 +1,12 @@
 ﻿import type { BudgetAlert } from './budget.service'
 
-export type Sound = BudgetAlert['status']
+export type Sound = BudgetAlert['status'] | 'MILESTONE' | 'COMPLETION'
 export type AudioAvailability = 'inactive' | 'ready' | 'unsupported' | 'failed'
 
 // Short non-musical UI signals. Each pulse fades to silence before the next one.
 const signals: Record<Sound, number[]> = {
+  MILESTONE: [610, 925],
+  COMPLETION: [570, 815, 1120],
   APPROACHING_LIMIT: [520, 650],
   LIMIT_REACHED: [780, 780],
   EXCEEDED: [880, 640, 880],
@@ -12,6 +14,7 @@ const signals: Record<Sound, number[]> = {
 
 export function createAlertSound(report: (state: AudioAvailability) => void) {
   let context: AudioContext | undefined
+  let celebrating = false
   let active = new Set<OscillatorNode>()
   function stop() {
     for (const node of active) {
@@ -36,7 +39,10 @@ export function createAlertSound(report: (state: AudioAvailability) => void) {
     } catch { report('failed'); return false }
   }
   function play(kind: Sound, volume: number) {
-    if (!context || context.state !== 'running' || !volume || active.size) return
+    if (!context || context.state !== 'running' || !volume) return
+    if (active.size && celebrating && (kind === 'EXCEEDED' || kind === 'LIMIT_REACHED')) stop()
+    if (active.size) return
+    celebrating = kind === 'MILESTONE' || kind === 'COMPLETION'
     try {
       const audio = context
       const start = audio.currentTime

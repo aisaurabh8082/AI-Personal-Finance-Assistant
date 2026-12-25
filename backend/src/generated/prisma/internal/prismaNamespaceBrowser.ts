@@ -56,7 +56,11 @@ export const ModelName = {
   Transaction: 'Transaction',
   MonthlyBudget: 'MonthlyBudget',
   CategoryBudget: 'CategoryBudget',
-  NotificationPreference: 'NotificationPreference'
+  NotificationPreference: 'NotificationPreference',
+  FinancialGoal: 'FinancialGoal',
+  GoalContribution: 'GoalContribution',
+  GoalReceipt: 'GoalReceipt',
+  GoalMilestone: 'GoalMilestone'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -148,6 +152,11 @@ export type CategoryBudgetScalarFieldEnum = (typeof CategoryBudgetScalarFieldEnu
 
 
 export const NotificationPreferenceScalarFieldEnum = {
+  goalMilestoneNotificationsEnabled: 'goalMilestoneNotificationsEnabled',
+  goalMilestoneSoundEnabled: 'goalMilestoneSoundEnabled',
+  goalDeadlineNotificationsEnabled: 'goalDeadlineNotificationsEnabled',
+  goalDeadlineSoundEnabled: 'goalDeadlineSoundEnabled',
+  goalShortfallNotificationsEnabled: 'goalShortfallNotificationsEnabled',
   id: 'id',
   userId: 'userId',
   soundEnabled: 'soundEnabled',
@@ -162,12 +171,76 @@ export const NotificationPreferenceScalarFieldEnum = {
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
+export const FinancialGoalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  targetAmount: 'targetAmount',
+  targetDate: 'targetDate',
+  priority: 'priority',
+  lifecycleStatus: 'lifecycleStatus',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FinancialGoalScalarFieldEnum = (typeof FinancialGoalScalarFieldEnum)[keyof typeof FinancialGoalScalarFieldEnum]
+
+
+export const GoalContributionScalarFieldEnum = {
+  id: 'id',
+  goalId: 'goalId',
+  userId: 'userId',
+  type: 'type',
+  amount: 'amount',
+  contributionDate: 'contributionDate',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoalContributionScalarFieldEnum = (typeof GoalContributionScalarFieldEnum)[keyof typeof GoalContributionScalarFieldEnum]
+
+
+export const GoalReceiptScalarFieldEnum = {
+  userId: 'userId',
+  key: 'key',
+  fingerprint: 'fingerprint',
+  entryId: 'entryId',
+  response: 'response'
+} as const
+
+export type GoalReceiptScalarFieldEnum = (typeof GoalReceiptScalarFieldEnum)[keyof typeof GoalReceiptScalarFieldEnum]
+
+
+export const GoalMilestoneScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  goalId: 'goalId',
+  milestonePercentage: 'milestonePercentage',
+  achievedAt: 'achievedAt',
+  allocatedAmountAtAchievement: 'allocatedAmountAtAchievement',
+  targetAmountAtAchievement: 'targetAmountAtAchievement'
+} as const
+
+export type GoalMilestoneScalarFieldEnum = (typeof GoalMilestoneScalarFieldEnum)[keyof typeof GoalMilestoneScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -184,4 +257,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

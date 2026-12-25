@@ -1,3 +1,4 @@
+import goalRouter from './routes/goal.routes';
 import notificationRouter from './routes/notification.routes';
 import budgetRouter from './routes/budget.routes';
 import transactionRouter from './routes/transaction.routes';
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/settings/notifications', notificationRouter);
+app.use('/api/goals', goalRouter);
 app.use('/api/budgets', budgetRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/categories', categoryRouter);

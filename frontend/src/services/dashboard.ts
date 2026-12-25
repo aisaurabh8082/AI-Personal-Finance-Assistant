@@ -1,3 +1,4 @@
+import { summary as goalSummary, goal } from '../types/goal.types'
 import { z } from 'zod'
 import { overview } from './budget.service'
 import { apiRequest } from './api'
@@ -24,6 +25,8 @@ const responseSchema = z.object({
     month: flow.shape.month, summary, cashFlow: z.array(flow).length(6),
     spendingBreakdown: z.array(spending), recentTransactions: z.array(transaction).max(5),
     budget: overview,
+    financialGoals: goalSummary.extend({ preview: goal.pick({ id: true, name: true, priority: true,
+      targetDate: true, effectiveStatus: true, targetAmount: true, allocatedSavings: true, progressPercentage: true }).array().max(4) }).optional(),
   }),
 })
 

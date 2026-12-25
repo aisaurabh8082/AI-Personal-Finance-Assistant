@@ -17,3 +17,12 @@
 .budget-toast button { float: right; border: none; background: transparent; color: inherit; padding: 6px; cursor: pointer }
 .budget-toast a { color: inherit; text-decoration: underline; font-weight: 600 }
 .budget-toast :focus-visible { outline: 3px solid #265eb1 }
+
+.budget-live .ACHIEVEMENT, .budget-alerts .ACHIEVEMENT { background: #dcfce7; color: #065f46 }
+.budget-live .INFO, .budget-alerts .INFO { background: #e5efff; color: #174c92 }
+.notice-tabs { display: flex; gap: 6px; margin-bottom: 10px }
+.workspace .notice-tabs button { border-radius: 8px; padding: 8px 12px; width: auto }
+.workspace .notice-tabs [aria-pressed=true] { color: white; background: #087956 }
+.workspace .budget-dropdown { overflow-wrap: anywhere; text-align: left }
+.budget-dropdown .budget-alert { margin-bottom: 10px }
+.preferences h3 { margin-top: 24px }

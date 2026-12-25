@@ -1,3 +1,4 @@
+import { withFinancialLock } from './financial-lock';
 import { prisma } from '../config/prisma';
 import { Prisma, type TransactionType } from '../generated/prisma/client';
 import { createHttpError } from '../middleware/error-handler';
@@ -89,9 +90,9 @@ export async function summary(userId: string, scope: Period) {
   return { ...scope, currency: 'INR', totalIncome: monthlyIncome, totalExpenses: monthlyExpenses, netCashFlow: netSavings, transactionCount };
 }
 
-async function mutate<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>) {
+async function mutate<T>(userId: string, operation: (tx: Prisma.TransactionClient) => Promise<T>) {
   try {
-    return await prisma.$transaction(operation);
+    return await withFinancialLock(userId, operation);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2025') throw missing();
@@ -104,7 +105,7 @@ async function mutate<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>
 }
 
 export function create(userId: string, input: CreateTransaction) {
-  return mutate(async tx => {
+  return mutate(userId, async tx => {
     const { type, categoryId, amount, description, notes, transactionDate } = input;
     await checkCategory(tx, userId, categoryId, type);
     return serialize(await tx.transaction.create({ select, data: {
@@ -115,7 +116,7 @@ export function create(userId: string, input: CreateTransaction) {
 }
 
 export function update(userId: string, id: string, input: UpdateTransaction) {
-  return mutate(async tx => {
+  return mutate(userId, async tx => {
     // Serialize competing edits before deriving the effective category and type.
     const [current] = await tx.$queryRaw<{ type: TransactionType, categoryId: string }[]>`
       SELECT type, category_id AS "categoryId" FROM transactions
@@ -135,6 +136,6 @@ export function update(userId: string, id: string, input: UpdateTransaction) {
 }
 
 export async function remove(userId: string, id: string) {
-  const result = await prisma.transaction.deleteMany({ where: { id, userId } });
+  const result = await mutate(userId, tx => tx.transaction.deleteMany({ where: { id, userId } }));
   if (!result.count) throw missing();
 }

@@ -2,14 +2,25 @@
 import { apiRequest } from './api'
 
 const preferences = z.strictObject({
+  goalMilestoneNotificationsEnabled: z.boolean(),
+  goalMilestoneSoundEnabled: z.boolean(),
+  goalDeadlineNotificationsEnabled: z.boolean(),
+  goalDeadlineSoundEnabled: z.boolean(),
+  goalShortfallNotificationsEnabled: z.boolean(),
   soundEnabled: z.boolean(), warningSoundEnabled: z.boolean(), criticalSoundEnabled: z.boolean(),
   toastEnabled: z.boolean(), volume: z.int().min(0).max(100),
 })
 export type Preferences = z.infer<typeof preferences>
 export const defaults: Preferences = {
+  goalMilestoneNotificationsEnabled: true,
+  goalMilestoneSoundEnabled: true,
+  goalDeadlineNotificationsEnabled: true,
+  goalDeadlineSoundEnabled: false,
+  goalShortfallNotificationsEnabled: true,
   soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60,
 }
-const response = z.object({ status: z.literal('success'), data: z.object({ preferences }) })
+const goalDefaults = Object.fromEntries(Object.entries(defaults).filter(([key]) => key.startsWith('goal')))
+const response = z.object({ status: z.literal('success'), data: z.object({ preferences: z.preprocess(value => value && typeof value === 'object' ? { ...goalDefaults, ...value } : value, preferences) }) })
 
 export class PreferenceError extends Error {
   status: number

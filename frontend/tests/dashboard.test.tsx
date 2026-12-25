@@ -200,3 +200,27 @@ test('dashboard uses server status, limits the preview to four and links to the 
   const link = await screen.findByRole('link', { name: 'Set Budget' })
   expect(link.getAttribute('href')).toBe('/budgets?month=2023-02&set=1')
 })
+
+test('current goal overview recovers from unavailable data and reflects financial changes', async () => {
+  await screen.findByText(/Goal progress unavailable/)
+  const totals = { currency: 'INR', totalRecordedIncome: '100.00', totalRecordedExpenses: '80.00',
+    totalRecordedSavings: '20.00', totalAllocatedSavings: '0.00', unallocatedSavings: '20.00',
+    allocationShortfall: '0.00', totalTargetAmount: '0.00', totalRemainingAmount: '0.00', overallProgress: '0.00',
+    totalGoals: 0, activeGoals: 0, completedGoals: 0, overdueGoals: 0, pausedGoals: 0, preview: [] }
+  const next = (financialGoals: object) => dashboard.mockImplementationOnce(async month => {
+    const response = await success(month).json()
+    return Response.json({ ...response, data: { ...response.data, financialGoals } })
+  })
+  next(totals)
+  fireEvent.click(screen.getByText('Retry goals'))
+  await screen.findByText(/No financial goals yet/)
+  const id = crypto.randomUUID()
+  next({ ...totals, totalGoals: 1, activeGoals: 1, totalAllocatedSavings: '25.00', unallocatedSavings: '0.00',
+    allocationShortfall: '5.00', totalRemainingAmount: '75.00', totalTargetAmount: '100.00', overallProgress: '25.00',
+    preview: [{ id, name: 'Bike', targetDate: '2099-01-01', effectiveStatus: 'ACTIVE', priority: 'HIGH',
+      targetAmount: '100.00', allocatedSavings: '25.00', progressPercentage: '25.00' }] })
+  fireEvent(window, new Event('goals-changed'))
+  expect((await screen.findByText('Bike')).getAttribute('href')).toBe('/goals?goal=' + id)
+  expect(screen.getByText(/Allocation shortfall of/)).toBeTruthy()
+  expect(screen.getByRole('progressbar', { name: 'Bike progress' }).getAttribute('value')).toBe('25')
+})
