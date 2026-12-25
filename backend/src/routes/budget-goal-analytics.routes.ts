@@ -1,0 +1,2 @@
+import {Router} from 'express';import {authenticate} from '../middleware/authenticate';import * as c from '../controllers/budget-goal-analytics.controller';
+const r=Router();r.use(authenticate);r.get('/budgets',c.budgets);r.get('/budgets/trends',c.budgets);r.get('/budgets/categories',c.budgets);r.get('/goals',c.goals);r.get('/goals/contributions',c.goals);r.get('/goals/projections',c.goals);r.get('/financial-health',c.health);export default r;

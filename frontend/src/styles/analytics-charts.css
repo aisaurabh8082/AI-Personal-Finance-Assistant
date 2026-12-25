@@ -1,0 +1,11 @@
+.trend-grid .panel { min-width: 0; display: flex; flex-direction: column; gap: 16px; font-variant-numeric: tabular-nums }
+.trend-values, .trend-split { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted) }
+.trend-values strong { display: block; margin-top: 4px; color: #10253f; font-size: clamp(18px,1.6vw,24px) }
+.trend-plot { height: clamp(280px,22vw,320px); width: 100%; min-width: 0; font-size: 12px }
+.trend-tip { background: white; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; box-shadow: 0 4px 18px #10253f15; max-width: min(210px,68vw); white-space: normal }
+.trend-grid footer { margin-top: auto; border-top: 1px solid var(--color-border); padding-top: 12px; min-height: 80px }
+.trend-grid footer strong { display: block; font-size: 20px; margin-top: 6px }
+.trend-split { margin: 8px 0 }
+.trend-track, .trend-track div { height: 8px; border-radius: 6px; background: #e57978 }
+.trend-track div { background: #07835f }
+@media (max-width: 760px) { .trend-grid { grid-template-columns: minmax(0,1fr) } }

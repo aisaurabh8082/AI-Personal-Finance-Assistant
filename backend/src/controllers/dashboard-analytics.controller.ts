@@ -1,0 +1,4 @@
+import type {Request,Response} from 'express';import {createHttpError} from '../middleware/error-handler';import {dashboardQuerySchema} from '../validations/dashboard.validation';import {getDashboardAnalytics,getDashboardInsights} from '../services/dashboard-analytics.service';
+function month(req:Request){const p=dashboardQuerySchema().safeParse(req.query);if(!p.success)throw createHttpError('Invalid dashboard month',400);return p.data.month}
+export async function analytics(req:Request,res:Response){if(!req.userId)throw createHttpError('Authentication required',401);res.setHeader('Cache-Control','private, no-store');res.json({status:'success',data:await getDashboardAnalytics(req.userId,month(req))})}
+export async function insights(req:Request,res:Response){if(!req.userId)throw createHttpError('Authentication required',401);res.setHeader('Cache-Control','private, no-store');res.json({status:'success',data:await getDashboardInsights(req.userId,month(req))})}
