@@ -15,6 +15,13 @@ export function useDashboard(month: string) {
   // Discard the previous account/month before committing a new view.
   if (result && result.key !== key) setResult(undefined)
   const current = result?.key === key ? result : undefined
+  useEffect(() => {
+    const invalidate = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === month) setRevision(n => n + 1)
+    }
+    window.addEventListener('budget-changed', invalidate)
+    return () => window.removeEventListener('budget-changed', invalidate)
+  }, [month, setRevision])
   const pending = !!key && current?.revision !== revision
 
   useEffect(() => {

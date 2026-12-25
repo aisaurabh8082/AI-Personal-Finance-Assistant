@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { overview } from './budget.service'
 import { apiRequest } from './api'
 import { SessionExpired } from './auth'
 
@@ -22,7 +23,7 @@ const responseSchema = z.object({
   data: z.object({
     month: flow.shape.month, summary, cashFlow: z.array(flow).length(6),
     spendingBreakdown: z.array(spending), recentTransactions: z.array(transaction).max(5),
-    budget: z.null().optional(),
+    budget: overview,
   }),
 })
 
@@ -32,7 +33,6 @@ export type FinancialSummary = z.infer<typeof summary>
 export type CashFlowItem = z.infer<typeof flow>
 export type SpendingCategory = z.infer<typeof spending>
 export type RecentTransaction = z.infer<typeof transaction>
-export type BudgetOverview = DashboardData['budget']
 export interface ApiErrorResponse {
   status: 'error'
   message: string
@@ -63,7 +63,7 @@ export async function fetchDashboard(month: string, signal: AbortSignal): Promis
     date.setUTCMonth(first.getUTCMonth() + index - 5)
     return date.toISOString().slice(0, 7)
   }
-  if (!parsed.success || parsed.data.data.month !== month ||
+  if (!parsed.success || parsed.data.data.month !== month || parsed.data.data.budget.month !== month ||
       parsed.data.data.cashFlow.some((row, index) => row.month !== expectedMonth(index)) ||
       parsed.data.data.recentTransactions.some(row => !row.transactionDate.startsWith(month))) {
     throw new Error('The dashboard response was incomplete or invalid. Please retry.')

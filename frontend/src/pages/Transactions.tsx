@@ -89,6 +89,7 @@ export default function Transactions() {
   const close = () => setModal(null)
   const choose = (value: string) => { notify(undefined); change({ period: { month: value } }) }
   const onResult: MutationHandler = result => {
+    window.dispatchEvent(new CustomEvent('budget-changed', { detail: monthKey(new Date()) }))
     if (!result.keepOpen) close()
     if (result.month && month && month !== result.month) choose(result.month)
     notify(result)

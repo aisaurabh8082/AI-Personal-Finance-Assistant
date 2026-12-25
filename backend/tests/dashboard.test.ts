@@ -66,7 +66,8 @@ test('requires a live account and rejects unknown, repeated, invalid and future 
 test('empty account defaults to the current month and returns six zero buckets', async () => {
   const result = await read(await account());
   assert.equal(result.month, currentMonth());
-  assert.equal(result.budget, null);
+  assert.equal(result.budget.overallBudget, null);
+  assert.deepEqual(result.budget.alerts, []);
   assert.deepEqual(result.summary, {
     totalBalance: '0.00', monthlyIncome: '0.00', openingBalance: '0.00', closingBalance: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null,
   });
@@ -140,7 +141,8 @@ test('November and December totals, timestamp ties and two isolated accounts', a
     totalBalance: '170000.00', monthlyIncome: '120000.00', openingBalance: '85000.00', closingBalance: '170000.00', monthlyExpenses: '35000.00',
     netSavings: '85000.00', savingsRate: '70.83',
   });
-  assert.equal(dec.budget, null);
+  assert.equal(dec.budget.overallBudget, null);
+  assert.equal(dec.budget.totalExpenses, dec.summary.monthlyExpenses);
   assert.deepEqual(dec.cashFlow.slice(-2), [
     { month: '2026-11', income: '110000.00', expenses: '25000.00' },
     { month: '2026-12', income: '120000.00', expenses: '35000.00' },

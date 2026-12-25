@@ -11,6 +11,11 @@ const api = vi.fn<typeof fetch>()
 
 beforeEach(() => {
   vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    if (url.endsWith('/settings/notifications')) return Promise.resolve(reply(200, { status: 'success', data: { preferences: { soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60 } } }))
+    if (url.includes('/api/budgets?')) return Promise.resolve(reply(200, { status: 'success', data: {
+      month: new URL(url).searchParams.get('month'), alerts: [], totalExpenses: '0.00', currency: 'INR',
+      overallBudget: null, categoryBudgets: [], categoryBudgetCount: 0, exceededCategoryBudgetCount: 0,
+    } }))
     if (!url.includes('/api/dashboard?')) return api(url, options)
     const month = new URL(url, 'http://localhost').searchParams.get('month')!
     const cashFlow = Array.from({ length: 6 }, (_, i) => {
@@ -19,7 +24,7 @@ beforeEach(() => {
       return { month: date.toISOString().slice(0, 7), income: '0.00', expenses: '0.00' }
     })
     return Promise.resolve(reply(200, { status: 'success', data: {
-      month, cashFlow, recentTransactions: [], spendingBreakdown: [],
+      month, budget: { month, alerts: [], totalExpenses: '0.00', currency: 'INR', overallBudget: null, categoryBudgets: [], categoryBudgetCount: 0, exceededCategoryBudgetCount: 0 }, cashFlow, recentTransactions: [], spendingBreakdown: [],
       summary: { totalBalance: '0.00', openingBalance: '0.00', closingBalance: '0.00', monthlyIncome: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null },
     } }))
   })

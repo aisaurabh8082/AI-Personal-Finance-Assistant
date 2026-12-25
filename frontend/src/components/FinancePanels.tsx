@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, Tag, Home, ShoppingCart, Car, PiggyBank, ReceiptText, Wallet, WalletCards, type LucideIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, Tag, Home, ShoppingCart, Car, PiggyBank, ReceiptText, Wallet, type LucideIcon } from 'lucide-react'
 import { money, categoryColor } from './finance'
-import type { BudgetOverview, CashFlowItem, FinancialSummary, RecentTransaction, SpendingCategory } from '../services/dashboard'
+import type { CashFlowItem, FinancialSummary, RecentTransaction, SpendingCategory } from '../services/dashboard'
 
 export function CategoryIcon({ name }: { name?: string | null }) {
   switch (name) {
@@ -84,10 +84,4 @@ export function RecentTransactions({ rows }: { rows: RecentTransaction[] }) {
     </table> : <Empty icon={ReceiptText} title="No transactions yet">Your latest transactions will appear here.</Empty>}
   </section>
 }
-
-export function Budget({ budget }: { budget: BudgetOverview }) {
-  return <section className="panel">
-    <h3>Budget overview</h3>
-    {budget == null && <Empty icon={WalletCards} title="No budget set">Set a monthly budget to track what’s left.</Empty>}
-  </section>
-}
+

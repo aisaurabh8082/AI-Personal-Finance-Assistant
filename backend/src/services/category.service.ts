@@ -49,3 +49,15 @@ export async function archiveCategory(userId: string, id: string, isArchived: bo
     return row;
   });
 }
+
+export async function checkCategory(tx: Prisma.TransactionClient, userId: string, categoryId: string,
+  type: CategoryResponse['type'], previous?: string) {
+  // FOR SHARE allows concurrent assignments but blocks archive/update until commit.
+  const [category] = await tx.$queryRaw<{ archived: boolean }[]>`
+    SELECT is_archived AS archived FROM categories
+    WHERE user_id = ${userId}::uuid AND id = ${categoryId}::uuid AND type = ${type}::"TransactionType"
+    FOR SHARE`;
+  if (!category || (category.archived && previous !== categoryId)) {
+    throw createHttpError('Invalid category', 400, { categoryId: ['Choose an active category of the correct type'] });
+  }
+}

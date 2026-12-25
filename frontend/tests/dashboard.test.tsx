@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, within, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { AppRoutes } from '../src/AppRoutes'
@@ -23,7 +23,7 @@ function success(month: string, closingBalance = '-123456.78') {
     return { month: date.toISOString().slice(0, 7), income: '100.00', expenses: '125.25' }
   })
   return Response.json({ status: 'success', data: {
-    month, budget: null, cashFlow,
+    month, budget: { month, alerts: [], totalExpenses: '125.25', currency: 'INR', overallBudget: null, categoryBudgets: [], categoryBudgetCount: 0, exceededCategoryBudgetCount: 0 }, cashFlow,
     summary: { totalBalance: '777.00', openingBalance: '-123431.53', closingBalance, monthlyIncome: '100.00', monthlyExpenses: '125.25', savingsRate: '-25.25', netSavings: '-25.25' },
     spendingBreakdown: [{ category, amount: '125.25', percentage: '100.00' }],
     recentTransactions: [{ id: crypto.randomUUID(), description: 'Ticket', category,
@@ -176,4 +176,27 @@ test('logout aborts a pending refresh and ignores late financial data', async ()
   await act(async () => pending.resolve(success(month)))
   expect(screen.queryByText('Ticket')).toBeNull()
   expect(screen.queryByText('-₹1,23,456.78')).toBeNull()
+})
+
+test('dashboard uses server status, limits the preview to four and links to the selected month', async () => {
+  dashboard.mockImplementationOnce(async month => {
+    const body = await success(month).json()
+    const row = { id: crypto.randomUUID(), amount: '100.00', spent: '125.25', remaining: '-25.25',
+      status: 'EXCEEDED', utilization: '125.25' }
+    body.data.budget.overallBudget = row
+    body.data.budget.categoryBudgetCount = 5
+    body.data.budget.categoryBudgets = Array.from({ length: 5 }, (_, i) => ({
+      ...row, categoryId: crypto.randomUUID(), id: crypto.randomUUID(), categoryName: 'Limit ' + i,
+      categoryIcon: null, categoryColor: null, isArchived: i === 4, status: i === 4 ? 'EXCEEDED' : 'ON_TRACK',
+    }))
+    return Response.json(body)
+  })
+  await screen.findByText('Limit 4 (archived)')
+  const preview = within(screen.getByText('Budget overview').closest('section')!)
+  expect(preview.getAllByRole('progressbar')).toHaveLength(5)
+  expect(preview.queryByText('Limit 3')).toBeNull()
+  preview.getByText(/Remaining -\u20b925.25/)
+  fireEvent.change(screen.getByLabelText('Dashboard month'), { target: { value: '2023-02' } })
+  const link = await screen.findByRole('link', { name: 'Set Budget' })
+  expect(link.getAttribute('href')).toBe('/budgets?month=2023-02&set=1')
 })

@@ -1,4 +1,5 @@
 import { Link, Navigate, Outlet } from 'react-router'
+import { NotificationProvider } from './NotificationProvider'
 import { useAuth } from '../hooks/useAuth'
 
 export function SessionGate() {
@@ -15,7 +16,7 @@ export function SessionGate() {
 
 export function ProtectedRoute() {
   const { session } = useAuth()
-  return session.status === 'authenticated' ? <Outlet key={session.user.id} /> : <Navigate to="/login" replace />
+  return session.status === 'authenticated' ? <NotificationProvider key={session.user.id}><Outlet /></NotificationProvider> : <Navigate to="/login" replace />
 }
 
 export function GuestRoute() {

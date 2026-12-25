@@ -14,12 +14,14 @@ export function today(date = new Date()) {
   return date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })
 }
 
+export const financialAmount = z.string().min(1, 'Enter an amount.')
+  .regex(/^0*\d{1,12}(?:\.\d{1,2})?$/, 'Use up to 12 whole digits and two decimal places.')
+  .refine(value => /[1-9]/.test(value), 'Amount must be greater than zero.')
+
 export function transactionSchema(categories: Category[], assignedId?: string) {
   return z.object({
     type,
-    amount: z.string().min(1, 'Enter an amount.')
-      .regex(/^0*\d{1,12}(?:\.\d{1,2})?$/, 'Use up to 12 whole digits and two decimal places.')
-      .refine(value => /[1-9]/.test(value), 'Amount must be greater than zero.'),
+    amount: financialAmount,
     description: z.string().trim().min(1, 'Enter a description.').max(150, 'Use at most 150 characters.'),
     categoryId: z.string().min(1, 'Choose a category.'),
     transactionDate: z.iso.date('Choose a valid date.').refine(value => value >= '0001-01-01' && value <= today(), 'Choose a valid date through today.'),

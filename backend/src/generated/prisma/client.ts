@@ -54,3 +54,18 @@ export type Category = Prisma.CategoryModel
  * 
  */
 export type Transaction = Prisma.TransactionModel
+/**
+ * Model MonthlyBudget
+ * 
+ */
+export type MonthlyBudget = Prisma.MonthlyBudgetModel
+/**
+ * Model CategoryBudget
+ * 
+ */
+export type CategoryBudget = Prisma.CategoryBudgetModel
+/**
+ * Model NotificationPreference
+ * 
+ */
+export type NotificationPreference = Prisma.NotificationPreferenceModel
