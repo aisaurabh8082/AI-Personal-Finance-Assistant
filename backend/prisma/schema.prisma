@@ -19,6 +19,7 @@ model User {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
+  categoriesInitializedAt DateTime? @map("categories_initialized_at")
   categories   Category[]
   transactions Transaction[]
 

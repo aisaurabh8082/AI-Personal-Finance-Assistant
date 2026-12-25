@@ -1,4 +1,4 @@
-# Authentication and dashboard verification
+# Authentication, dashboard and transaction verification
 
 Run from the repository root. Use Node 24, npm, and a local PostgreSQL installation
 that includes `initdb`, `pg_ctl` and `createdb`. Run as a regular user with permission
@@ -25,7 +25,7 @@ Run the commands sequentially because the backend and browser suites generate Pr
 | Root command | What it checks |
 | --- | --- |
 | `npm test` | Backend, React and Chromium suites in order |
-| `npm run test:backend` | Real HTTP requests to Express using Node's test runner, PostgreSQL and bcrypt |
+| `npm run test:backend` | Vitest and Supertest for transaction and category checks, followed by Node tests for authentication, dashboard, database constraints and calculations |
 | `npm run test:frontend` | Vitest, jsdom and React Testing Library using the application routes and simulated HTTP responses |
 | `npm run test:e2e` | Playwright Chromium, the built app, local API and PostgreSQL |
 | `npm run test:coverage` | Reruns backend and frontend suites with separate V8 reports |
@@ -33,10 +33,18 @@ Run the commands sequentially because the backend and browser suites generate Pr
 | `npm --prefix frontend run lint` | Frontend lint |
 
 Normal builds use the usual project environment, including DATABASE_URL for Prisma
-configuration. Test commands supply their own configuration. Backend coverage measures
-loaded TypeScript under src excluding generated code. Frontend coverage includes all
+configuration. Test commands supply their own configuration. Backend Vitest coverage
+includes src TypeScript excluding generated code and writes coverage/coverage-summary.json
+under backend. Node coverage reports loaded src TypeScript separately. The suites
+overlap and their percentages should not be averaged. Frontend coverage includes all
 src TypeScript except declarations and writes HTML under frontend/coverage.
 Browser tests are counted separately and do not contribute to these percentages.
+
+The transaction suite traverses 127 tied records at sizes 10, 25 and 50 and
+checks every ID against the expected order. The performance check counts SELECT
+statements for two page sizes without printing SQL or parameter values. Elapsed
+times are local observations, not latency guarantees. The separate February 2024
+fixture checks ten entries totaling INR 145000.00 income and INR 32599.50 expenses.
 
 ## Isolation and security checks
 

@@ -8,8 +8,18 @@ const defaults: Record<TransactionType, string[]> = {
   INCOME: ['Salary', 'Freelancing', 'Business', 'Interest', 'Bonus', 'Other income'],
 };
 
-// Accept either the shared client or the caller's transaction client.
-export function initializeDefaultCategories(db: Pick<Prisma.TransactionClient, 'category'>, userId: string) {
+type Client = Prisma.TransactionClient;
+export async function initializeDefaultCategories(db: Client, userId: string): Promise<{ count: number }> {
+  return db.$transaction(tx => seed(tx, userId));
+}
+
+async function seed(db: Client, userId: string) {
+  // PostgreSQL rechecks the predicate after waiting for a competing update.
+  const claimed = await db.user.updateMany({
+    where: { id: userId, categoriesInitializedAt: null },
+    data: { categoriesInitializedAt: new Date() },
+  });
+  if (!claimed.count) return { count: 0 };
   const types = Object.keys(defaults) as TransactionType[];
   return db.category.createMany({
     data: types.flatMap(type => defaults[type].map(name => ({ userId, type, name }))),

@@ -1,0 +1,80 @@
+.workspace button.add:enabled:hover { background: #065e45 }
+.workspace .tx-month { padding: 10px 14px }
+.tx-month input { flex: 1 }
+.tx-history, .tx-dialog { min-width: 0; overflow-wrap: anywhere }
+.tx-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.tx-filters > :is(input,select) { flex: 1 1 135px }
+.tx-filters > input[type=search], .tx-filters select:nth-child(3) { flex-basis: 195px }
+.tx-filters button, .tx-income { color: #076749 }
+.tx-danger, .tx-form [role=alert] { color: #a53322 }
+.tx-history td svg { vertical-align: middle }
+.tx-history td button { display: inline-flex }
+.tx-history .tx-empty { padding: 36px 0; gap: 6px }
+.tx-empty button { margin-top: 12px }
+.workspace dialog.tx-dialog {
+  width: min(480px,94vw); max-height: 92dvh; margin: auto; border-radius: 20px;
+  padding: clamp(16px,4vw,26px); color: var(--color-ink); box-shadow: 0 24px 80px #07193044;
+}
+.tx-dialog .panel-heading { margin-bottom: 16px }
+.workspace .tx-dialog h2 { font-size: 21px }
+.tx-dialog .actions { justify-content: flex-end; margin-top: 12px }
+.tx-dialog .add:disabled { background: #526c67 }
+.tx-form { display: grid; gap: 14px; grid-template-columns: 100% }
+.tx-form label { display: grid; gap: 5px; font-weight: 600; font-size: 14px }
+.tx-form [role=alert] { font-size: 13px; font-weight: 500 }
+.tx-form [role=alert]:empty { display: none }
+:is(.tx-form,.tx-filters) :is(input:not([type=radio]),select,textarea) {
+  min-width: 0; padding: 10px; border: 1px solid #bccad6; border-radius: 9px;
+  background: white; color: inherit; font: inherit; font-weight: 400; resize: vertical;
+}
+.tx-form :is(input:not([type=radio]),select,textarea) { width: 100% }
+.tx-form fieldset[aria-label] {
+  display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: #edf2f6;
+  border: 0; margin: 0; border-radius: 12px; min-width: 0;
+}
+.tx-form fieldset[aria-label] label { position: relative; padding: 10px; text-align: center; border-radius: 9px; cursor: pointer }
+.tx-form fieldset[aria-label] input { position: absolute; opacity: 0 }
+.tx-form label:has(input:checked) { background: #087956; color: white }
+.tx-form label:has(input[type=radio]:focus-visible) { outline: 3px solid #235db0 }
+
+.category-tools, .category-line, .category-preview {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0;
+}
+.category-line { border-top: 1px solid var(--color-border); padding-top: 6px }
+.category-line strong { flex: 1 1 85px; min-width: 0 }
+.category-line svg, .category-preview svg { width: 21px; height: 21px; vertical-align: middle }
+.category-tools button[aria-pressed=true] { background: #def6ed; color: #07583f }
+.category-tools .add { margin-left: auto }
+.tx-form input[type=color] { height: 48px }
+.tx-dialog p[role=alert] { color: #a53322 }
+.tx-dialog p[role=status] { color: #076749 }
+
+.tx-form .tx-inputs { display: grid; grid-template-columns: 100%; min-width: 0; padding: 0; margin: 0; border: 0; gap: 14px }
+.tx-notice { padding: 12px 16px; border-radius: 12px; background: #def6ed; color: #07583f }
+.tx-notice[role=alert] { color: #8d351d; background: #fff0e5 }
+.workspace .tx-danger { color: #a53322 }
+.tx-history td { overflow-wrap: anywhere }
+
+.tx-search, .tx-segments, .tx-tags, .tx-pages, .tx-pages div, .tx-advanced {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.tx-search { flex: 1 1 220px; flex-wrap: nowrap; border-radius: 9px; border: 1px solid #bccad6; padding-left: 10px; min-width: 0 }
+.tx-search input[type=search] { border: none; flex: 1; width: 100%; padding-inline: 2px }
+.tx-segments { background: #edf2f6; border-radius: 10px; gap: 2px }
+.workspace .tx-segments button[aria-pressed=true], .workspace .tx-pages button[aria-current=page] { background: #087956; color: white }
+.tx-advanced, .tx-pages { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border); justify-content: space-between }
+.tx-advanced { align-items: end; padding: 14px; background: #f5f9fa; border-radius: 12px }
+.tx-advanced label { display: grid; gap: 6px; flex: 1 1 140px; min-width: 0; font-weight: 600 }
+.tx-advanced :is(input,select), .tx-pages select { background: white; min-width: 0; border: 1px solid #bccad6; padding: 10px; border-radius: 8px; font: inherit; color: inherit }
+.tx-advanced :is(input,select) { width: 100% }
+.tx-advanced p[role=alert] { color: #a53322; flex-basis: 100% }
+.tx-tags { margin-block: 12px }
+.tx-tags span { background: #def6ed; padding: 5px 10px; border-radius: 14px; color: #07583f }
+.tx-pages button { min-width: 36px }
+.tx-pages button:disabled { opacity: .6 }
+.tx-pages div { gap: 4px }
+@media(max-width:600px) {
+  .tx-filters > :is(.tx-segments,.tx-search,select) { flex: 1 1 100% }
+  .tx-segments button { flex: 1 }
+  .tx-pages, .tx-pages div { justify-content: center }
+}

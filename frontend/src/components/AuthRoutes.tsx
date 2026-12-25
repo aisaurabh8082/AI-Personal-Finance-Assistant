@@ -15,7 +15,7 @@ export function SessionGate() {
 
 export function ProtectedRoute() {
   const { session } = useAuth()
-  return session.status === 'authenticated' ? <Outlet /> : <Navigate to="/login" replace />
+  return session.status === 'authenticated' ? <Outlet key={session.user.id} /> : <Navigate to="/login" replace />
 }
 
 export function GuestRoute() {

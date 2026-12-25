@@ -6,15 +6,20 @@ import { financialSummary, percentage, type Totals } from '../utils/financial-su
 
 type CategoryInfo = { id: string; name: string; icon: string | null; color: string | null };
 type Spending = CategoryInfo & { amount: Prisma.Decimal };
+type AccountTotals = Totals & { priorIncome: Prisma.Decimal; priorExpenses: Prisma.Decimal };
 type Monthly = Totals & { month: string };
 
 export async function getDashboard(userId: string, month: string) {
   const { months, start, end, historyStart } = monthWindow(month);
   const [accounts, monthly, spending, recent] = await prisma.$transaction([
     // A missing user (stale token) and an existing user with no history are distinct.
-    prisma.$queryRaw<Totals[]>`
+    prisma.$queryRaw<AccountTotals[]>`
       SELECT COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'INCOME'), 0) AS income,
-             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'EXPENSE'), 0) AS expenses
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'EXPENSE'), 0) AS expenses,
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'INCOME'
+               AND t.transaction_date < ${start.toISOString().slice(0, 10)}::date), 0) AS "priorIncome",
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'EXPENSE'
+               AND t.transaction_date < ${start.toISOString().slice(0, 10)}::date), 0) AS "priorExpenses"
       FROM users u LEFT JOIN transactions t ON t.user_id = u.id
       WHERE u.id = ${userId}::uuid
       GROUP BY u.id`,
@@ -52,7 +57,7 @@ export async function getDashboard(userId: string, month: string) {
   return {
     month,
     budget: null,
-    summary: financialSummary(accounts[0], selected),
+    summary: financialSummary(accounts[0], { income: accounts[0].priorIncome, expenses: accounts[0].priorExpenses }, selected),
     cashFlow: months.map(key => ({
       month: key,
       income: byMonth.get(key)?.income.toFixed(2) ?? '0.00',

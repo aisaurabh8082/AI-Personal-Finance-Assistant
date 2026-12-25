@@ -68,7 +68,7 @@ test('empty account defaults to the current month and returns six zero buckets',
   assert.equal(result.month, currentMonth());
   assert.equal(result.budget, null);
   assert.deepEqual(result.summary, {
-    totalBalance: '0.00', monthlyIncome: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null,
+    totalBalance: '0.00', monthlyIncome: '0.00', openingBalance: '0.00', closingBalance: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null,
   });
   assert.deepEqual(result.cashFlow, monthWindow(result.month).months.map(month => ({
     month, income: '0.00', expenses: '0.00',
@@ -101,7 +101,7 @@ test('scopes every section, includes archived spending and separates balance fro
   ] });
   const result = await read(id, '?month=2024-02');
   assert.deepEqual(result.summary, {
-    totalBalance: '-33.71', monthlyIncome: '30.00', monthlyExpenses: '60.01',
+    totalBalance: '-33.71', monthlyIncome: '30.00', openingBalance: '-3.90', closingBalance: '-33.91', monthlyExpenses: '60.01',
     netSavings: '-30.01', savingsRate: '-100.03',
   });
   assert.deepEqual(result.cashFlow, [
@@ -133,11 +133,11 @@ test('November and December totals, timestamp ties and two isolated accounts', a
     read(id, '?month=2026-11'), read(id, '?month=2026-12'), read(otherId, '?month=2026-12'),
   ]);
   assert.deepEqual(nov.summary, {
-    totalBalance: '170000.00', monthlyIncome: '110000.00', monthlyExpenses: '25000.00',
+    totalBalance: '170000.00', monthlyIncome: '110000.00', openingBalance: '0.00', closingBalance: '85000.00', monthlyExpenses: '25000.00',
     netSavings: '85000.00', savingsRate: '77.27',
   });
   assert.deepEqual(dec.summary, {
-    totalBalance: '170000.00', monthlyIncome: '120000.00', monthlyExpenses: '35000.00',
+    totalBalance: '170000.00', monthlyIncome: '120000.00', openingBalance: '85000.00', closingBalance: '170000.00', monthlyExpenses: '35000.00',
     netSavings: '85000.00', savingsRate: '70.83',
   });
   assert.equal(dec.budget, null);

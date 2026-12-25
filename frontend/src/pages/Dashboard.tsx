@@ -1,4 +1,6 @@
+import type { MutationResult } from '../hooks/useTransactions'
 import { useEffect, useState } from 'react'
+import { DashboardTransaction } from '../components/CategoryManager'
 import { ChevronLeft, ChevronRight, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import { DashboardLayout } from '../components/DashboardLayout'
 import { Budget, CashFlow, RecentTransactions, Spending, Summary } from '../components/FinancePanels'
@@ -11,6 +13,8 @@ import { DashboardError, DashboardSkeleton } from '../components/DashboardStatus
 
 export default function Dashboard() {
   const { session } = useAuth()
+  const [notice, notify] = useState<MutationResult>()
+  const [adding, setAdding] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const [selected, setSelected] = useState('')
   useEffect(() => {
@@ -21,11 +25,12 @@ export default function Dashboard() {
   const greeting = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
   const current = monthKey(now)
   const month = selected && selected < current ? selected : current
-  const { data, loading, refreshing, error, refresh } = useDashboard(month)
+  const { data, loading, refreshing, error, refresh, invalidate } = useDashboard(month)
   if (session.status !== 'authenticated') return null
   const date = new Date(month + '-01T00:00:00Z')
   function shift(delta: number) {
     date.setUTCMonth(date.getUTCMonth() + delta)
+    notify(undefined)
     setSelected(date.toISOString().slice(0, 7))
   }
 
@@ -39,20 +44,31 @@ export default function Dashboard() {
           <button aria-label="Previous month" disabled={month === '0001-01'} onClick={() => shift(-1)}><ChevronLeft /></button>
           <input aria-label="Dashboard month" type="month" min="0001-01" max={current} value={month}
             onChange={event => {
-              if (event.target.validity.valid && /^\d{4}-\d{2}$/.test(event.target.value) && event.target.value <= current)
+              if (event.target.validity.valid && /^\d{4}-\d{2}$/.test(event.target.value) && event.target.value <= current) {
+                notify(undefined)
                 setSelected(event.target.value)
+              }
             }} />
           <button aria-label="Next month" disabled={month === current} onClick={() => shift(1)}><ChevronRight /></button>
         </div>
         <button className="refresh" aria-label="Refresh dashboard" title="Refresh dashboard"
           disabled={loading || refreshing} onClick={refresh}><RefreshCw />{refreshing && 'Refreshing…'}</button>
-        <button disabled className="add" title="Coming soon"><Plus /> Add Transaction <small>Soon</small></button>
+        <button className="add" onClick={() => { notify(undefined); setAdding(true) }}><Plus /> Add Transaction</button>
+        {adding && <DashboardTransaction close={() => setAdding(false)} refresh={invalidate} onResult={result => {
+          if (!result.keepOpen) setAdding(false)
+          if (result.month) setSelected(result.month)
+          notify(result)
+          invalidate()
+        }} />}
       </div>
     </div>
+    {notice && !notice.keepOpen && !error && <div className="tx-notice" role={notice.saved ? 'status' : 'alert'}>
+      {notice.message} {notice.month}
+    </div>}
     {loading && <DashboardSkeleton />}
-    {error && <DashboardError message={error} retry={refresh} />}
+    {error && <DashboardError message={notice?.saved ? 'Change saved, but dashboard data could not be refreshed. ' + error : error} retry={refresh} />}
     {data && <>
-      <Summary {...data.summary} />
+      <Summary {...data.summary} current={data.month === current} />
       <div className="finance-grid" aria-busy={refreshing}>
         <CashFlow data={data.cashFlow} />
         <Spending categories={data.spendingBreakdown} total={data.summary.monthlyExpenses} />

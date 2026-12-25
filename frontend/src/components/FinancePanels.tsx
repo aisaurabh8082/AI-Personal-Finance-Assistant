@@ -3,13 +3,21 @@ import { ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, Tag, Home, ShoppingCa
 import { money, categoryColor } from './finance'
 import type { BudgetOverview, CashFlowItem, FinancialSummary, RecentTransaction, SpendingCategory } from '../services/dashboard'
 
-const icons = new Map<string, LucideIcon>([['home', Home], ['shopping-cart', ShoppingCart], ['car', Car], ['wallet', Wallet]])
+export function CategoryIcon({ name }: { name?: string | null }) {
+  switch (name) {
+    case 'home': return <Home size={15} />
+    case 'shopping-cart': return <ShoppingCart size={15} />
+    case 'car': return <Car size={15} />
+    case 'wallet': return <Wallet size={15} />
+    default: return <Tag size={15} />
+  }
+}
 
 const CashBars = lazy(() => import('./FinanceCharts').then(module => ({ default: module.CashBars })))
 const Donut = lazy(() => import('./FinanceCharts').then(module => ({ default: module.Donut })))
 
-function SummaryCard({ title, value, icon: Icon, note }: {
-  title: string, value: string, icon: LucideIcon, note?: string
+export function SummaryCard({ title, value, icon: Icon, note }: {
+  title: string, value: string, icon: LucideIcon, note?: ReactNode
 }) {
   return <section className="panel metric">
     <span className="tile"><Icon /></span><h3>{title}</h3>
@@ -17,14 +25,15 @@ function SummaryCard({ title, value, icon: Icon, note }: {
   </section>
 }
 
-export function Summary({ totalBalance, monthlyIncome, monthlyExpenses, savingsRate }: FinancialSummary) {
+export function Summary({ current, openingBalance, closingBalance, monthlyIncome, monthlyExpenses, netSavings, savingsRate }: FinancialSummary & { current: boolean }) {
   return <div className="metrics">
-    <SummaryCard title="Total Balance" value={money(totalBalance)} icon={Wallet} />
+    <SummaryCard title={current ? 'Current Balance' : 'Closing Balance'} value={money(closingBalance)}
+      icon={Wallet} note={'Opening Balance ' + money(openingBalance)} />
     <SummaryCard title="Monthly Income" value={money(monthlyIncome)} icon={ArrowDownLeft} />
     <SummaryCard title="Monthly Expenses" value={money(monthlyExpenses)} icon={ArrowUpRight} />
     <SummaryCard title="Savings Rate" icon={PiggyBank}
       value={savingsRate === null ? '—' : savingsRate + '%'}
-      note={savingsRate === null ? 'Requires income' : undefined} />
+      note={<>{savingsRate === null && <span>Requires income</span>}<span>Monthly Savings {money(netSavings)}</span></>} />
   </div>
 }
 
@@ -52,9 +61,8 @@ export function Spending({ categories, total }: { categories: SpendingCategory[]
         <div><small>Total expenses</small><strong>{money(total)}</strong></div>
       </div>
       {hasExpenses ? <ul>{categories.map((item, index) => {
-        const Icon = icons.get(item.category.icon ?? '') ?? Tag
         return <li key={item.category.id}>
-          <i style={{ background: categoryColor(item, index) }} /><Icon size={15} />
+          <i style={{ background: categoryColor(item, index) }} /><CategoryIcon name={item.category.icon} />
           <span>{item.category.name} <small>{item.percentage}%</small></span>
           <b>{money(item.amount)}</b>
         </li>

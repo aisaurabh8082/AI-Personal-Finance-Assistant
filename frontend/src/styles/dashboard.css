@@ -80,6 +80,7 @@ body:has(.workspace dialog[open]) { overflow: hidden }
 }
 .workspace h3 { font-size: 17px; letter-spacing: -.4px }
 .metric { position: relative }
+.metric small, .metric small span { display: block; overflow-wrap: anywhere }
 .metric h3 { font-size: 14px; color: var(--muted); font-weight: 550; letter-spacing: 0; padding-right: 40px }
 .tile { border-radius: 12px }
 .metric .tile { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px }
@@ -136,7 +137,6 @@ body:has(.workspace dialog[open]) { overflow: hidden }
   .metric .tile { position: static; margin-bottom: 10px }
   .metric h3 { padding: 0; font-size: 13px }
   .metric strong { margin-top: 5px; font-size: 24px }
-  .metric small { display: block }
   .metrics { gap: 10px }
   .workspace thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden }
   .workspace tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--color-border) }

@@ -34,6 +34,7 @@ beforeEach(async () => {
 after(async () => {
   server.close();
   try {
+    await prisma.category.deleteMany({ where: { user: { email } } });
     await prisma.user.deleteMany({ where: { email } });
   } finally {
     await prisma.$disconnect();
@@ -174,6 +175,7 @@ test('login normalizes email, preserves 72 password bytes and sets a signed cook
       assert.deepEqual(await failed.json(), { status: 'error', message: 'Invalid email or password' });
     }
   } finally {
+    await prisma.category.deleteMany({ where: { user: { email: account } } });
     await prisma.user.deleteMany({ where: { email: account } });
   }
 });
@@ -218,7 +220,10 @@ test('rejects invalid tokens for a real test account', async t => {
   const registered = await post({ email: account });
   assert.equal(registered.status, 201);
   const id = registered.body.data.user.id;
-  t.after(async () => { await prisma.user.delete({ where: { id } }); });
+  t.after(async () => {
+    await prisma.category.deleteMany({ where: { userId: id } });
+    await prisma.user.delete({ where: { id } });
+  });
   const validToken = signAccessToken(id);
   assert.equal((await me('accessToken=' + validToken)).status, 200);
   const payload = jwt.decode(validToken) as jwt.JwtPayload;
@@ -307,6 +312,7 @@ test('the same token stops authenticating when its user is deleted', async () =>
   const id = result.body.data.user.id;
   const cookie = 'accessToken=' + signAccessToken(id);
   assert.equal((await me(cookie)).status, 200);
+  await prisma.category.deleteMany({ where: { userId: id } });
   await prisma.user.delete({ where: { id } });
   assert.equal((await me(cookie)).status, 401);
 });

@@ -7,6 +7,10 @@ export function currentMonth(now = new Date()) {
   return parts.find(p => p.type === 'year')!.value + '-' + parts.find(p => p.type === 'month')!.value;
 }
 
+export function currentDate(now = new Date()) {
+  return now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
+}
+
 // Always shift from day one in UTC, including across leap days and year boundaries.
 export function monthStart(month: string, offset = 0) {
   const date = new Date(month + '-01T00:00:00Z');

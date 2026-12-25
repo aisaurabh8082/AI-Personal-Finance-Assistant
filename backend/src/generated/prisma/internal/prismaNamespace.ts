@@ -688,7 +688,8 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   termsAcceptedAt: 'termsAcceptedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  categoriesInitializedAt: 'categoriesInitializedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

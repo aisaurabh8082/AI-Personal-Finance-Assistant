@@ -4,7 +4,7 @@ import { ArrowLeftRight, Bell, ChartColumn, ChartPie, ChevronDown, LayoutDashboa
 import { useAuth } from '../hooks/useAuth'
 
 const upcoming = [
-  ['Transactions', ArrowLeftRight], ['Budgets', ChartPie], ['Financial Goals', Target],
+  ['Budgets', ChartPie], ['Financial Goals', Target],
   ['Analytics', ChartColumn], ['AI Assistant', Sparkles], ['Settings', Settings],
 ] as const
 
@@ -15,6 +15,7 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
     </div>
     <nav aria-label="Main">
       <NavLink to="/dashboard" onClick={close} aria-label="Overview" title="Overview"><LayoutDashboard /><span>Overview</span></NavLink>
+      <NavLink to="/transactions" onClick={close} aria-label="Transactions" title="Transactions"><ArrowLeftRight /><span>Transactions</span></NavLink>
       {upcoming.map(([label, Icon]) => <button key={label} disabled title={label + ' · Coming soon'} aria-label={label + ' coming soon'}>
         <Icon /><span>{label}</span><small>Soon</small>
       </button>)}
@@ -23,7 +24,7 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
   </aside>
 }
 
-export function DashboardLayout({ children }: { children: ReactNode }) {
+export function DashboardLayout({ children, title }: { children: ReactNode, title?: string }) {
   const { session, logout } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -58,7 +59,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return <div className={compact ? 'workspace compact' : 'workspace'} onPointerDown={event => {
     if (!profile.current?.contains(event.target as Node)) setOpen(false)
   }}>
-    <title>Dashboard | Finance Assistant</title>
+    <title>{(title ?? 'Dashboard') + ' | Finance Assistant'}</title>
     <Sidebar>{action}</Sidebar>
     <dialog ref={drawer} aria-label="Navigation" onClose={() => setMobile(false)}
       onClick={event => { if (event.target === drawer.current) drawer.current.close() }}>
@@ -71,7 +72,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           setMobile(true)
           drawer.current?.showModal()
         }}><Menu /></button>
-        <h1>Overview</h1>
+        <h1>{title ?? 'Overview'}</h1>
         <button disabled title="Notifications coming soon" aria-label="Notifications coming soon"><Bell /></button>
         <div className="profile" ref={profile} onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)

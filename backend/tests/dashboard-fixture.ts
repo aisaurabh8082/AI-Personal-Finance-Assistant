@@ -9,12 +9,14 @@ export async function dashboardFixture(db: PrismaClient, userId: string) {
     passwordHash: 'unused', termsAcceptedAt: new Date(),
   } });
   const labels = ['Salary', 'Housing', 'Groceries', 'Transport', 'Shopping'];
+  const existing = await db.category.findMany({ where: { userId } });
   const categories = labels.map(name => ({
-    id: randomUUID(), userId, name, type: name === 'Salary' ? 'INCOME' as const : 'EXPENSE' as const,
+    id: existing.find(row => row.name === name)?.id ?? randomUUID(), userId, name, type: name === 'Salary' ? 'INCOME' as const : 'EXPENSE' as const,
     isArchived: name === 'Transport',
   }));
   const privateCategory = { ...categories[0]!, id: randomUUID(), userId: other.id };
-  await db.category.createMany({ data: [...categories, privateCategory] });
+  await db.category.createMany({ data: [...categories, privateCategory], skipDuplicates: true });
+  await db.category.updateMany({ where: { userId, name: 'Transport' }, data: { isArchived: true } });
   function row(category: typeof privateCategory, day: string, amount: string) {
     return {
       id: randomUUID(), userId: category.userId, categoryId: category.id, type: category.type,

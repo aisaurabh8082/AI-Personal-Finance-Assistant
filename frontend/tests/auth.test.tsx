@@ -20,7 +20,7 @@ beforeEach(() => {
     })
     return Promise.resolve(reply(200, { status: 'success', data: {
       month, cashFlow, recentTransactions: [], spendingBreakdown: [],
-      summary: { totalBalance: '0.00', monthlyIncome: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null },
+      summary: { totalBalance: '0.00', openingBalance: '0.00', closingBalance: '0.00', monthlyIncome: '0.00', monthlyExpenses: '0.00', netSavings: '0.00', savingsRate: null },
     } }))
   })
   api.mockReset().mockImplementation(async () => reply(401))
