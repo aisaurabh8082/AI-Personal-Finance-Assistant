@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Finance Assistant • guided tour</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#071b33;color:#f7fbff;font:26px "Segoe UI",Arial,sans-serif}
+header,footer{display:flex;align-items:center;padding:0 52px;gap:24px;height:78px}
+header strong{font-weight:600;font-size:26px}
+header span{margin-left:auto;color:#8ef3ce;font-weight:600}
+#chapter{font-weight:600}
+main{height:892px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#175f62,#0d2944)}
+iframe{display:block;width:1920px;height:892px;border:none;box-shadow:0 15px 65px #0004;background:white}
+footer{height:110px;font-size:29px;line-height:1.28}
+footer:before{content:"";height:48px;width:6px;background:#48e7b0;border-radius:6px;flex:none}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:#39daaa;transition:width .4s}
+svg{color:#60e8bb}
+#cover{position:fixed;inset:0;background:radial-gradient(ellipse at 84% 0,#115a60,transparent 52%),linear-gradient(125deg,#071a32,#112d4b);padding:145px 155px;z-index:4;transition:opacity .45s;pointer-events:none}
+#cover:after{content:"";position:absolute;right:-460px;top:-320px;border:2px solid #83f9c94d;border-radius:50%;width:1070px;height:1070px;box-shadow:0 0 0 80px #66edce0d,0 0 0 180px #66edce08;z-index:-1}
+#cover small{font-size:25px;font-weight:600;letter-spacing:6px;color:#79e9c5}
+h1{font-size:98px;line-height:1.09;letter-spacing:-3px;margin:50px 0 32px;max-width:1450px}
+#sub{color:#cce1f0;font-size:38px;line-height:1.45;max-width:1270px}
+#tags{display:flex;gap:16px;flex-wrap:wrap;margin-top:74px;max-width:1510px}
+#tags span{font-size:27px;padding:15px 26px;background:#174157;color:#e5fff8;border-radius:12px;border:1px solid #4d978f}
+#cover.end{padding-top:100px}
+.end h1{font-size:75px}
+.end #tags{margin-top:40px}
+#cursor{pointer-events:none;position:fixed;left:-100px;top:-100px;z-index:3;width:42px;height:42px;background:#16d9a53b;border:2px solid #0cb68d;border-radius:50%;transform:translate(-50%,-50%);transition:background .15s}
+#cursor svg{position:absolute;left:16px;top:14px;filter:drop-shadow(0 1px 2px #0005)}
+#cursor.down{background:#00c799bb}
+</style>
+<header><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 34 18 20l9 9L44 10M31 10h13v13"/></svg><strong>Finance Assistant</strong><span id="num"></span><div id="chapter"></div></header>
+<main><iframe title="Live application" src="/register"></iframe></main><footer id="caption"></footer><div id="bar"></div>
+<div id="cursor"><svg width="27" height="32" viewBox="0 0 27 32"><path d="M2 2L3 26L10 20L16 30L21 27L15 17L25 16Z" fill="#08233c" stroke="white" stroke-width="2"/></svg></div>
+<section id="cover"><small>PRODUCT TOUR &nbsp; / &nbsp; ISOLATED DEMO ACCOUNT</small>
+<h1>AI Personal Finance Assistant</h1>
+<div id="sub">Smart Financial Management, Budget Tracking and Financial Goal Planning.</div>
+<div id="tags"></div></section>
+<script>
+function tags(items){document.querySelector('#tags').replaceChildren(...items.map(t=>{const e=document.createElement('span');e.textContent=t;return e}))}
+tags(['React','TypeScript','Node.js','Express.js','PostgreSQL','Prisma','Playwright'])
+function finish(){
+const cover=document.querySelector('#cover')
+cover.className='end'
+cover.querySelector('small').textContent='ROADMAP   /   PLANNED FEATURES'
+cover.querySelector('h1').textContent='Coming Soon — AI-Powered Financial Intelligence'
+document.querySelector('#sub').textContent='Planned capabilities for future releases'
+tags(['Financial Analytics and Reports','OpenAI integration','AI Chat Assistant','Prompt Engineering','LLM integration','Tool Calling','AI Financial Insights','RAG','Embeddings','Vector Database','Agentic AI','Machine Learning','Financial Forecasting'])
+cover.style.opacity=1
+}
+</script></html>

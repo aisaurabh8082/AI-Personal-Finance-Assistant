@@ -1,4 +1,7 @@
 # Dependencies
+demo/videos/
+demo/work/
+demo/*.log
 node_modules/
 
 # Environment variables

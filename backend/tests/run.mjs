@@ -28,7 +28,7 @@ Object.assign(env, {
   JWT_SECRET: randomBytes(32).toString('hex'),
   JWT_ISSUER: 'finance-test', JWT_AUDIENCE: 'finance-test-api',
   PORT: '15000',
-  NODE_ENV: mode === 'e2e' ? 'test' : 'production',
+  NODE_ENV: ['e2e', 'demo'].includes(mode) ? 'test' : 'production',
   FRONTEND_ORIGIN: 'http://127.0.0.1:15173',
   VITE_API_BASE_URL: 'http://127.0.0.1:15000',
   DOTENV_CONFIG_PATH: join(backend, 'tests', '.env.disabled'),
@@ -63,7 +63,7 @@ try {
   run(node, ['tests/verify-database.cjs', data])
   run(node, [prisma, 'migrate', 'deploy'])
   run(node, [prisma, 'generate'])
-  if (mode === 'e2e') {
+  if (mode === 'e2e' || mode === 'demo') {
     run(node, ['node_modules/typescript/bin/tsc'])
     // Bundle production React without passing test database or signing credentials to Vite.
     const clientEnv = { ...env, NODE_ENV: 'production' }
@@ -71,7 +71,8 @@ try {
     delete clientEnv.JWT_SECRET
     run(node, ['node_modules/vite/bin/vite.js', 'build', '--outDir', 'node_modules/auth-site'],
       { cwd: frontend, env: clientEnv })
-    run(node, ['node_modules/@playwright/test/cli.js', 'test'], { cwd: frontend })
+    if (mode === 'demo') run(node, [resolve(backend, '../demo/record-demo.mjs'), ...process.argv.slice(3)], { cwd: frontend })
+    else run(node, ['node_modules/@playwright/test/cli.js', 'test'], { cwd: frontend })
   } else {
     const vitestCoverage = mode === 'coverage' ? ['--coverage', '--coverage.include=src/**/*.ts',
       '--coverage.exclude=src/generated/**', '--coverage.reporter=text', '--coverage.reporter=json-summary'] : []
