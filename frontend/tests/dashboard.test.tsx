@@ -16,7 +16,7 @@ const user = { id: crypto.randomUUID(), fullName: 'Test Person', email: 'test@ex
 const category = { id: crypto.randomUUID(), name: 'Rail', color: null, icon: null }
 let account: typeof user | null
 const failure = (status: number) => Response.json({ message: 'private details' }, { status })
-function success(month: string, totalBalance = '-123456.78') {
+function success(month: string, closingBalance = '-123456.78') {
   const cashFlow = Array.from({ length: 6 }, (_, i) => {
     const date = new Date(month + '-01')
     date.setUTCMonth(date.getUTCMonth() + i - 5)
@@ -24,7 +24,7 @@ function success(month: string, totalBalance = '-123456.78') {
   })
   return Response.json({ status: 'success', data: {
     month, budget: null, cashFlow,
-    summary: { totalBalance, monthlyIncome: '100.00', monthlyExpenses: '125.25', savingsRate: '-25.25', netSavings: '-25.25' },
+    summary: { totalBalance: '777.00', openingBalance: '-123431.53', closingBalance, monthlyIncome: '100.00', monthlyExpenses: '125.25', savingsRate: '-25.25', netSavings: '-25.25' },
     spendingBreakdown: [{ category, amount: '125.25', percentage: '100.00' }],
     recentTransactions: [{ id: crypto.randomUUID(), description: 'Ticket', category,
       transactionDate: month + '-01', type: 'EXPENSE', amount: '125.25' }],
@@ -50,6 +50,10 @@ test('one initial request, precise Indian currency, rates, charts and transactio
   await screen.findByText('-₹1,23,456.78')
   expect(dashboard).toHaveBeenCalledTimes(1)
   expect(dashboard).toHaveBeenCalledWith(month, expect.objectContaining({ credentials: 'include', cache: 'no-store' }))
+  screen.getByText('Current Balance')
+  screen.getByText('Opening Balance -\u20b91,23,431.53')
+  screen.getByText('Monthly Savings -\u20b925.25')
+  expect(screen.queryByText('\u20b9777')).toBeNull()
   screen.getByText('-25.25%')
   screen.getByText('₹100')
   screen.getByText('100.00%')
@@ -70,6 +74,7 @@ test('initial skeleton, cancellation, year transition and late response isolatio
   await waitFor(() => expect(dashboard).toHaveBeenCalledTimes(2))
   fireEvent.click(screen.getByLabelText('Previous month'))
   await screen.findByText('-₹1,23,456.78')
+  screen.getByText('Closing Balance')
   expect(dashboard.mock.calls[2][0]).toBe('2023-12')
   expect(dashboard.mock.calls[0][1].signal?.aborted).toBe(true)
   expect(dashboard.mock.calls[1][1].signal?.aborted).toBe(true)

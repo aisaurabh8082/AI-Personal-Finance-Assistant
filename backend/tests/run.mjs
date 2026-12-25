@@ -73,6 +73,9 @@ try {
       { cwd: frontend, env: clientEnv })
     run(node, ['node_modules/@playwright/test/cli.js', 'test'], { cwd: frontend })
   } else {
+    const vitestCoverage = mode === 'coverage' ? ['--coverage', '--coverage.include=src/**/*.ts',
+      '--coverage.exclude=src/generated/**', '--coverage.reporter=text', '--coverage.reporter=json-summary'] : []
+    run(node, ['node_modules/vitest/vitest.mjs', 'run', '--reporter=verbose', '--testTimeout=90000', ...vitestCoverage, 'tests/validation.test.ts', 'tests/categories.test.ts', 'tests/transactions.test.ts'])
     const coverage = mode === 'coverage' ? ['--experimental-test-coverage',
       '--test-coverage-include=src/**/*.ts', '--test-coverage-exclude=src/generated/**'] : []
     run(node, ['--import', 'tsx', '--test', ...coverage,

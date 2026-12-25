@@ -4,6 +4,7 @@ import { AuthProvider } from './components/AuthProvider'
 import { SessionGate, GuestRoute, ProtectedRoute } from './components/AuthRoutes'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Transactions from './pages/Transactions'
 import Register from './pages/Register'
 
 export function AppRoutes() {
@@ -18,6 +19,7 @@ export function AppRoutes() {
             <Route path="/register" element={<Register />} />
           </Route>
           <Route element={<ProtectedRoute />}>
+            <Route path="/transactions" element={<Transactions />} />
             <Route path="/dashboard" element={<Dashboard />} />
           </Route>
         </Route>

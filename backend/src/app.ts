@@ -1,3 +1,5 @@
+import transactionRouter from './routes/transaction.routes';
+import categoryRouter from './routes/category.routes';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import express from 'express';
@@ -16,6 +18,8 @@ app.use(cookieParser());
 app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/transactions', transactionRouter);
+app.use('/api/categories', categoryRouter);
 app.use('/api/dashboard', dashboardRouter);
 
 app.use((_request, _response, next) => {

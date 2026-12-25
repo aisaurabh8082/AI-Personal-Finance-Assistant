@@ -9,15 +9,25 @@ export function percentage(value: Prisma.Decimal, total: Prisma.Decimal) {
   return new Decimal(value).times(100).div(total).toDecimalPlaces(2).toFixed(2);
 }
 
-export function financialSummary(history: Totals, selected?: Totals) {
+export function periodSummary(selected?: Totals) {
   const income = new Decimal(selected?.income ?? 0);
   const expenses = new Decimal(selected?.expenses ?? 0);
   const savings = income.minus(expenses);
   return {
-    totalBalance: new Decimal(history.income).minus(history.expenses).toFixed(2),
     monthlyIncome: income.toFixed(2),
     monthlyExpenses: expenses.toFixed(2),
     netSavings: savings.toFixed(2),
     savingsRate: income.isZero() ? null : percentage(savings, income),
+  };
+}
+
+export function financialSummary(history: Totals, prior: Totals, selected?: Totals) {
+  const period = periodSummary(selected);
+  const opening = new Decimal(prior.income).minus(prior.expenses);
+  return {
+    totalBalance: new Decimal(history.income).minus(history.expenses).toFixed(2),
+    openingBalance: opening.toFixed(2),
+    closingBalance: opening.plus(period.netSavings).toFixed(2),
+    ...period,
   };
 }

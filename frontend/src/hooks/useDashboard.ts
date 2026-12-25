@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTransactionRevision } from './useTransactions'
 import { useAuth } from './useAuth'
 import { SessionExpired } from '../services/auth'
 import { fetchDashboard, type DashboardData } from '../services/dashboard'
@@ -9,7 +10,7 @@ export function useDashboard(month: string) {
   const { session, verifySession } = useAuth()
   const userId = session.status === 'authenticated' ? session.user.id : null
   const key = userId && userId + '/' + month
-  const [revision, setRevision] = useState(0)
+  const [revision, setRevision] = useTransactionRevision()
   const [result, setResult] = useState<Result>()
   // Discard the previous account/month before committing a new view.
   if (result && result.key !== key) setResult(undefined)
@@ -42,6 +43,7 @@ export function useDashboard(month: string) {
     error: pending ? undefined : current?.error,
     loading: pending && !current?.data,
     refreshing: pending && !!current?.data,
+    invalidate: () => setRevision(n => n + 1),
     refresh: () => { if (key && !pending) setRevision(revision + 1) },
   }
 }

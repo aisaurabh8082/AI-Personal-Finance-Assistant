@@ -20,15 +20,17 @@ for (const [income, expenses, savings, rate] of [
 ] as const) {
   test('exact summary for income ' + income + ' and expenses ' + expenses, () => {
     const month = totals(income, expenses);
-    assert.deepEqual(financialSummary(month, month), {
-      totalBalance: savings, monthlyIncome: income, monthlyExpenses: expenses,
+    assert.deepEqual(financialSummary(month, totals('0', '0'), month), {
+      totalBalance: savings, openingBalance: '0.00', closingBalance: savings, monthlyIncome: income, monthlyExpenses: expenses,
       netSavings: savings, savingsRate: rate,
     });
   });
 }
 
 test('lifetime totals remain exact beyond safe integer cents when a month has no rows', () => {
-  assert.deepEqual(financialSummary(totals('9007199254740993.01', '0.02')), {
+  const prior = totals('9007199254740993.01', '0.02');
+  assert.deepEqual(financialSummary(prior, prior), {
+    openingBalance: '9007199254740992.99', closingBalance: '9007199254740992.99',
     totalBalance: '9007199254740992.99', monthlyIncome: '0.00', monthlyExpenses: '0.00',
     netSavings: '0.00', savingsRate: null,
   });

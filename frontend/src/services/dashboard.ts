@@ -8,7 +8,7 @@ const category = z.object({
   id: z.uuid(), name: z.string().min(1), icon: z.string().nullable(), color: z.string().nullable(),
 })
 const summary = z.object({
-  totalBalance: decimal, monthlyIncome: amount, monthlyExpenses: amount,
+  totalBalance: decimal, openingBalance: decimal, closingBalance: decimal, monthlyIncome: amount, monthlyExpenses: amount,
   netSavings: decimal, savingsRate: decimal.nullable(),
 })
 const flow = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), income: amount, expenses: amount })

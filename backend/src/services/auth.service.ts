@@ -1,3 +1,4 @@
+import { initializeDefaultCategories } from './default-categories';
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/prisma';
 import { Prisma } from '../generated/prisma/client';
@@ -13,10 +14,15 @@ const dummyHash = bcrypt.hashSync(randomBytes(32), BCRYPT_SALT_ROUNDS);
 export async function loginUser({ email, password }: LoginInput) {
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, email: true, fullName: true, passwordHash: true },
+    select: { id: true, email: true, fullName: true, passwordHash: true, categoriesInitializedAt: true },
   });
   const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
   if (!user || !matches) throw createHttpError('Invalid email or password', 401);
+
+  // An initialized user may have intentionally archived all categories.
+  if (user.categoriesInitializedAt === null) {
+    await initializeDefaultCategories(prisma, user.id);
+  }
 
   const accessToken = signAccessToken(user.id);
   return { accessToken, user: { id: user.id, email: user.email, fullName: user.fullName } };
@@ -41,9 +47,13 @@ export async function registerUser({ fullName, email, mobile, password }: Regist
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   try {
-    return await prisma.user.create({
-      data: { fullName, email, mobile, passwordHash, termsAcceptedAt: new Date() },
-      select: { id: true, fullName: true, email: true, mobile: true, createdAt: true },
+    return await prisma.$transaction(async tx => {
+      const user = await tx.user.create({
+        data: { fullName, email, mobile, passwordHash, termsAcceptedAt: new Date() },
+        select: { id: true, fullName: true, email: true, mobile: true, createdAt: true },
+      });
+      await initializeDefaultCategories(tx, user.id);
+      return user;
     });
   } catch (error) {
     // A concurrent registration can claim this email after the initial lookup.
