@@ -1,0 +1,6 @@
+import { getAdvancedAnalytics } from './advanced-analytics.service';
+import { getBudgetAnalytics } from './budget-goal-analytics.service';
+import { getAnalytics } from './analytics.service';
+import type { AnalyticsQuery } from '../validations/analytics.validation';
+export async function getDashboardAnalytics(userId:string, month:string){const q:AnalyticsQuery={period:'custom',startDate:month+'-01',endDate:month===new Date().toISOString().slice(0,7)?new Date().toISOString().slice(0,10):new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10)};const [analytics,advanced,budget]=await Promise.all([getAnalytics(userId,q),getAdvancedAnalytics(userId,{...q}),getBudgetAnalytics(userId,{...q})]);return {period:analytics.period,summary:analytics.summary,cashFlow:analytics.cashFlow.slice(-6),categories:analytics.categories.slice(0,5),savingsConsistency:advanced.savingsConsistency,spendingPatterns:advanced.spendingPatterns,budget:budget.overall,insights:advanced.insights.slice(0,4)}}
+export async function getDashboardInsights(userId:string,month:string){const data=await getDashboardAnalytics(userId,month);return {period:data.period,insights:data.insights}}

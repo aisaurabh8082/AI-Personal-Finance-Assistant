@@ -12,6 +12,11 @@ import authRouter from './routes/auth.routes';
 import dashboardRouter from './routes/dashboard.routes';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
+import analyticsRouter from './routes/analytics.routes';
+import advancedAnalyticsRouter from './routes/advanced-analytics.routes';
+import budgetGoalAnalyticsRouter from './routes/budget-goal-analytics.routes';
+import reportRouter from './routes/report.routes';
+import dashboardAnalyticsRouter from './routes/dashboard-analytics.routes';
 
 const app = express();
 
@@ -27,6 +32,11 @@ app.use('/api/budgets', budgetRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/categories', categoryRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/analytics/advanced', advancedAnalyticsRouter);
+app.use('/api/analytics', budgetGoalAnalyticsRouter);
+app.use('/api/reports', reportRouter);
+app.use('/api/dashboard', dashboardAnalyticsRouter);
 
 app.use((_request, _response, next) => {
   next(createHttpError('Route not found', 404));

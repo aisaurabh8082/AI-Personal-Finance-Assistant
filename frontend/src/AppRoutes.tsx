@@ -9,6 +9,7 @@ import Budgets from './pages/Budgets'
 import Goals from './pages/Goals'
 import Transactions from './pages/Transactions'
 import Register from './pages/Register'
+import Analytics from './pages/Analytics'
 
 export function AppRoutes() {
   return (
@@ -27,6 +28,7 @@ export function AppRoutes() {
             <Route path="/budgets" element={<Budgets />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/analytics" element={<Analytics />} />
           </Route>
         </Route>
       </Routes>

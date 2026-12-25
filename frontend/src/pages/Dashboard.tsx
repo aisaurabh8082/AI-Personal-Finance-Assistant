@@ -12,6 +12,7 @@ import '../styles/dashboard.css'
 import { monthKey } from '../components/finance'
 import { useDashboard } from '../hooks/useDashboard'
 import { DashboardError, DashboardSkeleton } from '../components/DashboardStatus'
+import { useDashboardAnalytics } from '../hooks/useDashboardAnalytics'
 
 export default function Dashboard() {
   const { session } = useAuth()
@@ -28,6 +29,7 @@ export default function Dashboard() {
   const current = monthKey(now)
   const month = selected && selected < current ? selected : current
   const { data, loading, refreshing, error, refresh, invalidate } = useDashboard(month)
+  const preview = useDashboardAnalytics(month)
   if (session.status !== 'authenticated') return null
   const date = new Date(month + '-01T00:00:00Z')
   function shift(delta: number) {
@@ -78,6 +80,7 @@ export default function Dashboard() {
         <DashboardBudget data={data.budget} />
       </div>
       <DashboardGoals data={data.financialGoals} retry={refresh} />
+      {preview.data && <section className="panel dashboard-analytics-preview"><div className="panel-heading"><h3>Analytics preview</h3>{preview.data.period && <a href={'/analytics?period=custom&startDate='+preview.data.period.start+'&endDate='+preview.data.period.end}>View Analytics</a>}</div><div className="metrics"><div><small>Net savings</small><strong>{preview.data.summary?.netSavings ?? 'N/A'}</strong></div><div><small>Savings rate</small><strong>{preview.data.summary?.savingsRate == null ? 'N/A' : preview.data.summary.savingsRate + '%'}</strong></div><div><small>Average daily spending</small><strong>{preview.data.spendingPatterns?.averageDailySpending ?? 'N/A'}</strong></div><div><small>Top category</small><strong>{preview.data.categories?.[0]?.name ?? 'N/A'}</strong></div></div></section>}
     </>}
     <section className="panel panel-heading"><h3><Sparkles size={18} /> AI Financial Insights</h3><small>Coming soon</small></section>
   </DashboardLayout>

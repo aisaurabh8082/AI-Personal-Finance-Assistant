@@ -1,0 +1,4 @@
+import { apiRequest } from './api'
+export async function getBudgetAnalytics(query:Record<string,string>,signal:AbortSignal){const response=await apiRequest('/api/analytics/budgets?'+new URLSearchParams(query),{credentials:'include',cache:'no-store',signal});if(!response.ok)throw new Error('Budget analytics is unavailable.');return (await response.json()).data}
+export async function getGoalAnalytics(signal:AbortSignal){const response=await apiRequest('/api/analytics/goals',{credentials:'include',cache:'no-store',signal});if(!response.ok)throw new Error('Goal analytics is unavailable.');return (await response.json()).data}
+export async function getFinancialHealth(query:Record<string,string>,signal:AbortSignal){const response=await apiRequest('/api/analytics/financial-health?'+new URLSearchParams(query),{credentials:'include',cache:'no-store',signal});if(!response.ok)throw new Error('Financial health indicators are unavailable.');return (await response.json()).data}

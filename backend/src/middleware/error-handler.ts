@@ -38,12 +38,21 @@ function getErrorStatus(error: unknown): number {
   return 500;
 }
 
-const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
+function diagnostic(error: unknown) {
+  if (error instanceof Error) return { name: error.name, message: error.message, stack: error.stack, code: typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined };
+  return { name: typeof error, message: String(error) };
+}
+
+const errorHandler: ErrorRequestHandler = (error: unknown, request, response, _next) => {
   const statusCode = getErrorStatus(error);
   const isServerError = statusCode >= 500;
 
   if (isServerError) {
     console.error('Unexpected server error');
+    if (process.env.NODE_ENV !== 'production') {
+      const detail = diagnostic(error);
+      console.error(JSON.stringify({ ...detail, method: request.method, route: request.originalUrl }));
+    }
   }
 
   response.status(statusCode).json({

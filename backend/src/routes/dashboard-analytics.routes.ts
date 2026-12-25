@@ -1,0 +1,1 @@
+import {Router} from 'express';import {authenticate} from '../middleware/authenticate';import * as c from '../controllers/dashboard-analytics.controller';const r=Router();r.use(authenticate);r.get('/analytics',c.analytics);r.get('/insights',c.insights);export default r;

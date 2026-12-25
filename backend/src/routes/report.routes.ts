@@ -1,0 +1,1 @@
+import {Router} from 'express';import {authenticate} from '../middleware/authenticate';import * as c from '../controllers/report.controller';const r=Router();r.use(authenticate);r.get('/options',c.options);r.post('/preview',c.preview);r.post('/pdf',c.pdf);r.post('/csv',c.csv);export default r;
