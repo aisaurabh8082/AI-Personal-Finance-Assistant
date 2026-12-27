@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdtempSync, rmSync, writeFileSync, unlinkSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, unlinkSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,7 +58,25 @@ try {
     stdio: ['ignore', 'ignore', 'inherit'],
   })
   unlinkSync(pw)
-  run(ctl, ['-D', data, '-l', join(dir, 'server.log'), '-o', '-h 127.0.0.1 -p ' + port, '-w', 'start'])
+  // All clients use loopback TCP. Avoid the runner's system socket directory
+  // and Unix socket path length limits in deeply nested CI workspaces.
+  const serverOptions = `-h 127.0.0.1 -p ${port} -c unix_socket_directories=`
+  const log = join(dir, 'server.log')
+  try {
+    run(ctl, ['-D', data, '-l', log, '-o', serverOptions, '-w', 'start'])
+  } catch (error) {
+    // Report known causes before cleanup without dumping paths or server logs.
+    let output = ''
+    try { output = readFileSync(log, 'utf8') } catch { /* pg_ctl may fail before creating the log */ }
+    const causes = [
+      'permission denied', 'address already in use', 'no space left on device',
+      'could not create lock file', 'could not bind', 'could not create any TCP/IP sockets',
+      'invalid value for parameter', 'unrecognized configuration parameter', 'out of memory',
+    ].filter(message => output.toLowerCase().includes(message.toLowerCase()))
+    console.error('Disposable PostgreSQL startup failed on port', port,
+      causes.join(', ') || (output ? 'unclassified server error' : 'no server log available'))
+    throw error
+  }
   started = true
   run(join(bin, 'createdb'), ['-h', '127.0.0.1', '-p', String(port), '-U', 'auth_test',
     '-w', 'ai_finance_assistant_test'], { env: { ...env, PGPASSWORD: password } })
