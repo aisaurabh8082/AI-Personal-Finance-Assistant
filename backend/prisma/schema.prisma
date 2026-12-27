@@ -21,6 +21,10 @@ model User {
 
   notificationPreference  NotificationPreference?
   categoriesInitializedAt DateTime?               @map("categories_initialized_at")
+  aiPreferences           AIPreference?
+  aiCache                 AICache[]
+  aiRates                 AIRate[]
+  aiRequests              AIRequestRecord[]
   categories              Category[]
   monthlyBudgets          MonthlyBudget[]
   categoryBudgets         CategoryBudget[]
@@ -225,4 +229,159 @@ model GoalMilestone {
   @@unique([goalId, milestonePercentage])
   @@index([userId, achievedAt])
   @@map("goal_milestones")
+}
+
+model AIRequestRecord {
+  id              String         @id @db.Uuid
+  userId          String         @map("user_id") @db.Uuid
+  user            User           @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  provider        String
+  model           String?
+  feature         String
+  templateId      String?        @map("template_id")
+  templateVersion String?        @map("template_version")
+  schemaVersion   String?        @map("schema_version")
+  status          String         @default("pending")
+  errorCode       String?        @map("error_code")
+  durationMs      Int?           @map("duration_ms")
+  createdAt       DateTime       @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) @map("created_at") @db.Timestamp(3)
+  completedAt     DateTime?      @map("completed_at") @db.Timestamp(3)
+  attempts        AIAttempt[]
+  cacheHit        Boolean?       @map("cache_hit")
+  reservation     AIReservation?
+
+  @@index([userId, createdAt, id])
+  @@index([feature, createdAt])
+  @@index([model, createdAt])
+  @@index([status, createdAt])
+  @@map("ai_requests")
+}
+
+model AIAttempt {
+  id                String          @id @default(uuid()) @db.Uuid
+  requestId         String          @map("request_id") @db.Uuid
+  request           AIRequestRecord @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  number            Int
+  provider          String
+  responseId        String?         @map("response_id")
+  actualModel       String?         @map("actual_model")
+  status            String          @default("pending")
+  errorCode         String?         @map("error_code")
+  durationMs        Int?            @map("duration_ms")
+  createdAt         DateTime        @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) @map("created_at") @db.Timestamp(3)
+  completedAt       DateTime?       @map("completed_at") @db.Timestamp(3)
+  inputTokens       Int?            @map("input_tokens")
+  cachedInputTokens Int?            @map("cached_input_tokens")
+  outputTokens      Int?            @map("output_tokens")
+  reasoningTokens   Int?            @map("reasoning_tokens")
+  totalTokens       Int?            @map("total_tokens")
+  inputUsd          Decimal?        @map("input_usd") @db.Decimal(38, 18)
+  outputUsd         Decimal?        @map("output_usd") @db.Decimal(38, 18)
+  costUsd           Decimal?        @map("cost_usd") @db.Decimal(38, 18)
+  costInr           Decimal?        @map("cost_inr") @db.Decimal(50, 26)
+  pricingVersion    String?         @map("pricing_version")
+  snapshot          Json?
+
+  @@unique([requestId, number])
+  @@unique([provider, responseId])
+  @@index([actualModel, createdAt])
+  @@index([status, createdAt])
+  @@map("ai_attempts")
+}
+
+model AIPrice {
+  id        String    @id @default(uuid()) @db.Uuid
+  provider  String
+  model     String
+  version   String
+  source    String
+  currency  String    @default("USD")
+  dimension String    @default("standard-text")
+  starts    DateTime  @db.Timestamp(3)
+  ends      DateTime? @db.Timestamp(3)
+  input     Decimal   @db.Decimal(24, 12)
+  cached    Decimal?  @db.Decimal(24, 12)
+  output    Decimal   @db.Decimal(24, 12)
+  fx        Decimal?  @db.Decimal(16, 8)
+  fxSource  String?   @map("fx_source")
+  fxDate    DateTime? @map("fx_date") @db.Timestamp(3)
+
+  @@unique([provider, model, version])
+  @@index([provider, model, starts])
+  @@map("ai_prices")
+}
+
+model AIPreference {
+  userId   String @id @map("user_id") @db.Uuid
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision BigInt @default(0)
+  settings Json   @default("{}")
+
+  @@map("ai_preferences")
+}
+
+model AICache {
+  key            String   @id
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fingerprint    String
+  template       String
+  period         Json
+  provider       String
+  model          String
+  promptVersion  String   @map("prompt_version")
+  contextVersion String   @map("context_version")
+  schemaVersion  String   @map("schema_version")
+  policy         String
+  insights       Json
+  generatedAt    DateTime @map("generated_at")
+  expiresAt      DateTime @map("expires_at")
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@map("ai_cache")
+}
+
+model AIRate {
+  userId String   @map("user_id") @db.Uuid
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  window String
+  reset  DateTime
+  count  Int
+
+  @@id([userId, window])
+  @@map("ai_rates")
+}
+
+model AIReservation {
+  requestId String          @id @map("request_id") @db.Uuid
+  request   AIRequestRecord @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  tokens    Int
+  usd       Decimal?        @db.Decimal(38, 18)
+  state     String          @default("active")
+  key       String
+  lease     AILease?
+
+  @@index([key, state])
+  @@map("ai_reservations")
+}
+
+model AILease {
+  key         String        @id
+  owner       String        @unique @db.Uuid
+  reservation AIReservation @relation(fields: [owner], references: [requestId], onDelete: Cascade)
+  expiresAt   DateTime      @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("ai_leases")
+}
+
+model AICircuit {
+  provider String    @id
+  state    String    @default("CLOSED")
+  failures Int       @default(0)
+  until    DateTime?
+  trial    String?   @db.Uuid
+
+  @@map("ai_circuits")
 }

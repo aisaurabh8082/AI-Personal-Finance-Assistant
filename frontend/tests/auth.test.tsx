@@ -11,6 +11,7 @@ const api = vi.fn<typeof fetch>()
 
 beforeEach(() => {
   vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    if (url.includes('/api/dashboard/analytics?')) return Promise.resolve(reply(200, { status: 'success', data: {} }))
     if (url.endsWith('/goals/notifications')) return Promise.resolve(reply(200, { status: 'success', data: { alerts: [], achievements: [] } }))
     if (url.endsWith('/settings/notifications')) return Promise.resolve(reply(200, { status: 'success', data: { preferences: { soundEnabled: false, warningSoundEnabled: true, criticalSoundEnabled: true, toastEnabled: true, volume: 60 } } }))
     if (url.includes('/api/budgets?')) return Promise.resolve(reply(200, { status: 'success', data: {

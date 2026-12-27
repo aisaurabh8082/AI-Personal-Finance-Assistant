@@ -25,3 +25,9 @@ export function categoryColor({ category }: SpendingCategory, index: number) {
 export function amount(value?: string | null) {
   return value == null ? 'Unavailable' : money(value)
 }
+
+export function estimatedCost(value?: string | null, currency = 'USD') {
+  if (value == null) return 'Unknown'
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency,
+    maximumSignificantDigits: 12 }).format(value as `${number}`)
+}

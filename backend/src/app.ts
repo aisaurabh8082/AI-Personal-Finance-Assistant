@@ -9,6 +9,7 @@ import express from 'express';
 import { config } from './config/env';
 import { protectWrites } from './middleware/csrf';
 import authRouter from './routes/auth.routes';
+import aiRouter from './routes/ai.routes';
 import dashboardRouter from './routes/dashboard.routes';
 import errorHandler, { createHttpError } from './middleware/error-handler';
 import healthRouter from './routes/health.routes';
@@ -21,11 +22,22 @@ import dashboardAnalyticsRouter from './routes/dashboard-analytics.routes';
 const app = express();
 
 app.use(cors({ origin: [config.frontendOrigin], credentials: true }));
+app.use('/api/ai/insights', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('Access-Control-Expose-Headers', 'Retry-After');
+  next();
+});
 app.use('/api', protectWrites);
 app.use(cookieParser());
+app.use('/api/ai/insights/generate', express.json({ limit: '2kb' }));
+app.use('/api/ai/structured/validate', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+}, express.json({ limit: '16kb' }));
 app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/ai', aiRouter);
 app.use('/api/settings/notifications', notificationRouter);
 app.use('/api/goals', goalRouter);
 app.use('/api/budgets', budgetRouter);

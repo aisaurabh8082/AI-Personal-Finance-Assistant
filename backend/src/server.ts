@@ -1,3 +1,4 @@
+import { cleanup } from './services/ai/controls/cache';
 import app from './app';
 import { config } from './config/env';
 import { prisma } from './config/prisma';
@@ -6,6 +7,8 @@ const server = app.listen(config.port, () => {
   console.log(`Backend server listening on port ${config.port}`);
 });
 
+const sweep=setInterval(()=>void cleanup().catch(()=>console.warn('AI cache cleanup unavailable')),60000);
+sweep.unref();
 let isShuttingDown = false;
 
 function shutDown(signal: string): void {
@@ -14,6 +17,7 @@ function shutDown(signal: string): void {
   }
 
   isShuttingDown = true;
+  clearInterval(sweep);
   console.log(`${signal} received. Closing the server.`);
 
   server.close(async (error) => {

@@ -1,0 +1,2 @@
+export const MAX_INPUT_CHARS = 32000;
+export const MAX_INSTRUCTION_CHARS = 8000;

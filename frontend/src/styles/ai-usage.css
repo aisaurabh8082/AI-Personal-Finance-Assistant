@@ -1,0 +1,46 @@
+.meter-page { display:grid; gap:18px; grid-template-columns:minmax(0,1fr); color:#192d4b }
+.meter-page .panel { padding:20px; min-width:0 }
+.meter-page p,.meter-page small { margin:0; color:#536582; line-height:1.55 }
+.meter-page .panel h2 { margin:0 0 18px; font-size:17px }
+.meter-controls,.meter-pages { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.meter-controls label { display:grid; gap:7px; font-size:13px; font-weight:600; min-width:0; flex:1 1 140px }
+.meter-controls :is(select,input),.meter-page button { width:100%; min-width:0; border:1px solid #d5deeb; border-radius:9px; padding:10px; color:#233759; background:white; font:inherit; font-weight:400 }
+.meter-page button { width:auto; cursor:pointer }
+.meter-page button:disabled { opacity:.5; cursor:default }
+.meter-cards,.meter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.meter-cards article { border-top:3px solid #7151d9; font-size:14px }
+.meter-cards article:nth-child(3n+2) { border-color:#00896e }
+.meter-cards article:nth-child(3n) { border-color:#233759 }
+.meter-cards strong { display:block; font-size:clamp(21px,2vw,30px); margin:9px 0; overflow-wrap:anywhere }
+.meter-note { background:#f1ecff; color:#5238a8; padding:13px; border-radius:10px }
+.meter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:13px }
+.meter-bar { margin-top:15px; overflow-wrap:anywhere }
+.meter-bar b { float:right }
+.meter-bar meter { display:block; width:100%; height:19px; margin:3px 0 }
+.meter-bar meter::-webkit-meter-optimum-value { background:#7151d9 }
+.meter-grid section:last-child meter::-webkit-meter-optimum-value { background:#00896e }
+.meter-scroll { overflow:auto }
+.meter-scroll table { text-align:left; width:100%; font-size:13px; border-collapse:collapse }
+.meter-scroll :is(th,td) { padding:13px 9px; border-bottom:1px solid #e9edf5 }
+.meter-scroll th { background:#f5f7fb; white-space:nowrap }
+.meter-scroll summary { cursor:pointer; color:#6240bd; margin-top:5px }
+.meter-scroll details p { min-width:210px; margin:8px 0 }
+.meter-scroll [data-state] { color:#924313; text-transform:capitalize }
+.meter-scroll [data-state=success] { color:#00795f }
+.meter-pages { margin-top:16px; justify-content:flex-end; font-size:13px }
+@media(max-width:960px) {
+ .meter-cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ .meter-grid { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:530px) {
+ .meter-page .panel { padding:14px }
+ .meter-cards { gap:8px }
+ .meter-controls label { flex-basis:100% }
+ .meter-pages { justify-content:center; gap:5px }
+}
+@media(max-width:760px) {
+ .meter-scroll tr { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ .meter-scroll td { min-width:0; overflow-wrap:anywhere }
+ .meter-scroll td::before { display:block; content:attr(data-label); font-size:11px; font-weight:600; color:#536582; margin-bottom:5px }
+ .meter-scroll details p { min-width:0 }
+}

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { currentDate } from '../utils/month';
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD').refine(value => { const d = new Date(value + 'T00:00:00Z'); return d.toISOString().slice(0, 10) === value; }, 'Invalid calendar date');
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD').refine(value => { const d = new Date(value + 'T00:00:00Z'); return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value; }, 'Invalid calendar date');
 export const analyticsQuerySchema = z.strictObject({
   period: z.enum(['this_month', 'last_month', 'last_3_months', 'last_6_months', 'this_year', 'last_year', 'custom']).default('this_month'),
   startDate: date.optional(), endDate: date.optional(), groupBy: z.enum(['day', 'month']).optional(),
