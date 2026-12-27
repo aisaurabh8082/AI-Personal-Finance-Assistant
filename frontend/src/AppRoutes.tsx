@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import SystemStatus from './App.tsx'
 import { AuthProvider } from './components/AuthProvider'
@@ -10,6 +11,10 @@ import Goals from './pages/Goals'
 import Transactions from './pages/Transactions'
 import Register from './pages/Register'
 import Analytics from './pages/Analytics'
+import AIInsights from './pages/AIInsights'
+
+const AISettings = lazy(() => import('./pages/AISettings'))
+const AIUsage = lazy(() => import('./pages/AIUsage'))
 
 export function AppRoutes() {
   return (
@@ -29,6 +34,9 @@ export function AppRoutes() {
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/ai-settings" element={<Suspense fallback={<div role="status">Loading preferences…</div>}><AISettings /></Suspense>} />
+            <Route path="/ai-usage" element={<Suspense fallback={<div role="status">Loading dashboard…</div>}><AIUsage /></Suspense>} />
+            <Route path="/ai-insights" element={<AIInsights />} />
           </Route>
         </Route>
       </Routes>

@@ -60,7 +60,16 @@ export const ModelName = {
   FinancialGoal: 'FinancialGoal',
   GoalContribution: 'GoalContribution',
   GoalReceipt: 'GoalReceipt',
-  GoalMilestone: 'GoalMilestone'
+  GoalMilestone: 'GoalMilestone',
+  AIRequestRecord: 'AIRequestRecord',
+  AIAttempt: 'AIAttempt',
+  AIPrice: 'AIPrice',
+  AIPreference: 'AIPreference',
+  AICache: 'AICache',
+  AIRate: 'AIRate',
+  AIReservation: 'AIReservation',
+  AILease: 'AILease',
+  AICircuit: 'AICircuit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -228,6 +237,145 @@ export const GoalMilestoneScalarFieldEnum = {
 export type GoalMilestoneScalarFieldEnum = (typeof GoalMilestoneScalarFieldEnum)[keyof typeof GoalMilestoneScalarFieldEnum]
 
 
+export const AIRequestRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  model: 'model',
+  feature: 'feature',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
+  schemaVersion: 'schemaVersion',
+  status: 'status',
+  errorCode: 'errorCode',
+  durationMs: 'durationMs',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt',
+  cacheHit: 'cacheHit'
+} as const
+
+export type AIRequestRecordScalarFieldEnum = (typeof AIRequestRecordScalarFieldEnum)[keyof typeof AIRequestRecordScalarFieldEnum]
+
+
+export const AIAttemptScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  number: 'number',
+  provider: 'provider',
+  responseId: 'responseId',
+  actualModel: 'actualModel',
+  status: 'status',
+  errorCode: 'errorCode',
+  durationMs: 'durationMs',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt',
+  inputTokens: 'inputTokens',
+  cachedInputTokens: 'cachedInputTokens',
+  outputTokens: 'outputTokens',
+  reasoningTokens: 'reasoningTokens',
+  totalTokens: 'totalTokens',
+  inputUsd: 'inputUsd',
+  outputUsd: 'outputUsd',
+  costUsd: 'costUsd',
+  costInr: 'costInr',
+  pricingVersion: 'pricingVersion',
+  snapshot: 'snapshot'
+} as const
+
+export type AIAttemptScalarFieldEnum = (typeof AIAttemptScalarFieldEnum)[keyof typeof AIAttemptScalarFieldEnum]
+
+
+export const AIPriceScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  model: 'model',
+  version: 'version',
+  source: 'source',
+  currency: 'currency',
+  dimension: 'dimension',
+  starts: 'starts',
+  ends: 'ends',
+  input: 'input',
+  cached: 'cached',
+  output: 'output',
+  fx: 'fx',
+  fxSource: 'fxSource',
+  fxDate: 'fxDate'
+} as const
+
+export type AIPriceScalarFieldEnum = (typeof AIPriceScalarFieldEnum)[keyof typeof AIPriceScalarFieldEnum]
+
+
+export const AIPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  revision: 'revision',
+  settings: 'settings'
+} as const
+
+export type AIPreferenceScalarFieldEnum = (typeof AIPreferenceScalarFieldEnum)[keyof typeof AIPreferenceScalarFieldEnum]
+
+
+export const AICacheScalarFieldEnum = {
+  key: 'key',
+  userId: 'userId',
+  fingerprint: 'fingerprint',
+  template: 'template',
+  period: 'period',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  contextVersion: 'contextVersion',
+  schemaVersion: 'schemaVersion',
+  policy: 'policy',
+  insights: 'insights',
+  generatedAt: 'generatedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AICacheScalarFieldEnum = (typeof AICacheScalarFieldEnum)[keyof typeof AICacheScalarFieldEnum]
+
+
+export const AIRateScalarFieldEnum = {
+  userId: 'userId',
+  window: 'window',
+  reset: 'reset',
+  count: 'count'
+} as const
+
+export type AIRateScalarFieldEnum = (typeof AIRateScalarFieldEnum)[keyof typeof AIRateScalarFieldEnum]
+
+
+export const AIReservationScalarFieldEnum = {
+  requestId: 'requestId',
+  tokens: 'tokens',
+  usd: 'usd',
+  state: 'state',
+  key: 'key'
+} as const
+
+export type AIReservationScalarFieldEnum = (typeof AIReservationScalarFieldEnum)[keyof typeof AIReservationScalarFieldEnum]
+
+
+export const AILeaseScalarFieldEnum = {
+  key: 'key',
+  owner: 'owner',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AILeaseScalarFieldEnum = (typeof AILeaseScalarFieldEnum)[keyof typeof AILeaseScalarFieldEnum]
+
+
+export const AICircuitScalarFieldEnum = {
+  provider: 'provider',
+  state: 'state',
+  failures: 'failures',
+  until: 'until',
+  trial: 'trial'
+} as const
+
+export type AICircuitScalarFieldEnum = (typeof AICircuitScalarFieldEnum)[keyof typeof AICircuitScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -241,6 +389,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

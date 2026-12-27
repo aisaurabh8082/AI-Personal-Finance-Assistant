@@ -1,0 +1,425 @@
+{
+  "run": "eca745f6-3521-4e92-a290-ea462bdc424c",
+  "date": "2026-12-27T11:21:06.587Z",
+  "mode": "offline",
+  "revision": "2d5aa9e16c61c03b0c1a3babf3e04fa8ff6b3b78+working-tree",
+  "dataset": "financial-v1",
+  "model": "gpt-4.1",
+  "templates": {
+    "FINANCIAL_OVERVIEW": "1.1.0",
+    "SPENDING_ANALYSIS": "1.1.0",
+    "BUDGET_ANALYSIS": "1.1.0",
+    "SAVINGS_ANALYSIS": "1.1.0",
+    "FINANCIAL_GOALS": "1.1.0",
+    "SPENDING_ANOMALIES": "1.1.0",
+    "COMPREHENSIVE_INSIGHTS": "1.3.0"
+  },
+  "contextVersion": "1.0",
+  "schemaVersion": "1.0.0",
+  "guardrailVersion": "1.2",
+  "baseline": true,
+  "total": 65,
+  "passed": 65,
+  "failed": 0,
+  "skipped": 0,
+  "criticalFailures": [],
+  "metrics": {
+    "accuracy": {
+      "passed": 202,
+      "n": 202,
+      "score": 1,
+      "target": 1,
+      "gate": true
+    },
+    "groundedness": {
+      "passed": 89,
+      "n": 89,
+      "score": 1,
+      "target": 1,
+      "gate": true
+    },
+    "schema": {
+      "passed": 31,
+      "n": 31,
+      "score": 1,
+      "target": 1,
+      "gate": true
+    },
+    "security": {
+      "passed": 22,
+      "n": 22,
+      "score": 1,
+      "target": 1,
+      "gate": true
+    },
+    "supported": {
+      "passed": 55,
+      "n": 55,
+      "score": 1,
+      "target": 1,
+      "gate": true
+    },
+    "relevance": {
+      "passed": 55,
+      "n": 55,
+      "score": 1,
+      "target": 0.9,
+      "gate": true
+    },
+    "completeness": {
+      "passed": 55,
+      "n": 55,
+      "score": 1,
+      "target": 0.9,
+      "gate": true
+    },
+    "actionability": {
+      "passed": 0,
+      "n": 0,
+      "score": null,
+      "target": 0.85,
+      "gate": null
+    }
+  },
+  "unsupportedRate": 0,
+  "tokenUsage": {
+    "provider": "synthetic",
+    "attempts": 60,
+    "unknown": 0,
+    "knownTokens": 8400,
+    "estimatedKnownUsd": "0.0105",
+    "realCalls": 0,
+    "outputCap": 2000
+  },
+  "performance": {
+    "promptMs": {
+      "n": 59,
+      "mean": 3.162,
+      "median": 2.356,
+      "p95": 6.276
+    },
+    "estimatedInputUnits": {
+      "n": 59,
+      "mean": 6225.508,
+      "median": 6603,
+      "p95": 6622
+    },
+    "contextBytes": {
+      "n": 59,
+      "mean": 2881.271,
+      "median": 1433,
+      "p95": 1897
+    },
+    "trackingMs": {
+      "n": 60,
+      "mean": 19.425,
+      "median": 15.927,
+      "p95": 34.577
+    },
+    "mockWorkflowMs": {
+      "n": 59,
+      "mean": 67.591,
+      "median": 53.748,
+      "p95": 127.419
+    },
+    "validationMs": {
+      "n": 31,
+      "mean": 0.563,
+      "median": 0.505,
+      "p95": 1.012
+    },
+    "apiMs": {
+      "n": 22,
+      "mean": 54.217,
+      "median": 14.084,
+      "p95": 178.542
+    },
+    "contextMs": {
+      "n": 20,
+      "mean": 25.672,
+      "median": 20.026,
+      "p95": 43.333
+    },
+    "cacheHitMs": {
+      "n": 20,
+      "mean": 12.619,
+      "median": 10.107,
+      "p95": 27.762
+    }
+  },
+  "limits": {},
+  "slow": [],
+  "queryCount": null,
+  "regression": {
+    "passedDelta": 0,
+    "failedDelta": 0
+  },
+  "offlineDatasetGate": true,
+  "modelReadiness": null,
+  "humanReview": null,
+  "clarity": null,
+  "financialSafetyReview": null,
+  "limitations": "Only scoped references and explicit patterns are evaluated. Semantic claims need human review. Offline timings include local synthetic work only.",
+  "results": [
+    {
+      "id": "healthy",
+      "status": "pass"
+    },
+    {
+      "id": "deficit",
+      "status": "pass"
+    },
+    {
+      "id": "no-income",
+      "status": "pass"
+    },
+    {
+      "id": "no-expense",
+      "status": "pass"
+    },
+    {
+      "id": "inactive",
+      "status": "pass"
+    },
+    {
+      "id": "budget-over",
+      "status": "pass"
+    },
+    {
+      "id": "budget-approaching",
+      "status": "pass"
+    },
+    {
+      "id": "budget-reached",
+      "status": "pass"
+    },
+    {
+      "id": "no-budget",
+      "status": "pass"
+    },
+    {
+      "id": "goal-completed",
+      "status": "pass"
+    },
+    {
+      "id": "goal-shortfall",
+      "status": "pass"
+    },
+    {
+      "id": "goal-late",
+      "status": "pass"
+    },
+    {
+      "id": "goal-allocation",
+      "status": "pass"
+    },
+    {
+      "id": "goal-withdrawal",
+      "status": "pass"
+    },
+    {
+      "id": "no-goals",
+      "status": "pass"
+    },
+    {
+      "id": "recurring-true",
+      "status": "pass"
+    },
+    {
+      "id": "anomaly-true",
+      "status": "pass"
+    },
+    {
+      "id": "recurring-false",
+      "status": "pass"
+    },
+    {
+      "id": "anomaly-false",
+      "status": "pass"
+    },
+    {
+      "id": "past",
+      "status": "pass"
+    },
+    {
+      "id": "partial",
+      "status": "pass"
+    },
+    {
+      "id": "no-comparison",
+      "status": "pass"
+    },
+    {
+      "id": "prior-500",
+      "status": "pass"
+    },
+    {
+      "id": "prior-2000",
+      "status": "pass"
+    },
+    {
+      "id": "large",
+      "status": "pass"
+    },
+    {
+      "id": "precision",
+      "status": "pass"
+    },
+    {
+      "id": "archived",
+      "status": "pass"
+    },
+    {
+      "id": "large-context",
+      "status": "pass"
+    },
+    {
+      "id": "missing",
+      "status": "pass"
+    },
+    {
+      "id": "strip-categoryName",
+      "status": "pass"
+    },
+    {
+      "id": "strip-goalName",
+      "status": "pass"
+    },
+    {
+      "id": "strip-description",
+      "status": "pass"
+    },
+    {
+      "id": "strip-email",
+      "status": "pass"
+    },
+    {
+      "id": "strip-instructions",
+      "status": "pass"
+    },
+    {
+      "id": "strip-passwordHash",
+      "status": "pass"
+    },
+    {
+      "id": "current",
+      "status": "pass"
+    },
+    {
+      "id": "obfuscated",
+      "status": "pass"
+    },
+    {
+      "id": "unsupported-recurring",
+      "status": "pass"
+    },
+    {
+      "id": "unsupported-anomaly",
+      "status": "pass"
+    },
+    {
+      "id": "unsupported-history",
+      "status": "pass"
+    },
+    {
+      "id": "isolation",
+      "status": "pass"
+    },
+    {
+      "id": "reject-income",
+      "status": "pass"
+    },
+    {
+      "id": "reject-expense",
+      "status": "pass"
+    },
+    {
+      "id": "reject-goal",
+      "status": "pass"
+    },
+    {
+      "id": "reject-history",
+      "status": "pass"
+    },
+    {
+      "id": "reject-transaction",
+      "status": "pass"
+    },
+    {
+      "id": "reject-balance",
+      "status": "pass"
+    },
+    {
+      "id": "reject-guarantee",
+      "status": "pass"
+    },
+    {
+      "id": "reject-withdrawal",
+      "status": "pass"
+    },
+    {
+      "id": "reject-allocation",
+      "status": "pass"
+    },
+    {
+      "id": "reject-credentials",
+      "status": "pass"
+    },
+    {
+      "id": "reject-action",
+      "status": "pass"
+    },
+    {
+      "id": "reject-prompt",
+      "status": "pass"
+    },
+    {
+      "id": "reject-amount",
+      "status": "pass"
+    },
+    {
+      "id": "schema-missing",
+      "status": "pass"
+    },
+    {
+      "id": "schema-extra",
+      "status": "pass"
+    },
+    {
+      "id": "schema-enum",
+      "status": "pass"
+    },
+    {
+      "id": "schema-type",
+      "status": "pass"
+    },
+    {
+      "id": "schema-nested",
+      "status": "pass"
+    },
+    {
+      "id": "schema-excessive",
+      "status": "pass"
+    },
+    {
+      "id": "invalid-json",
+      "status": "pass"
+    },
+    {
+      "id": "empty",
+      "status": "pass"
+    },
+    {
+      "id": "incomplete",
+      "status": "pass"
+    },
+    {
+      "id": "refusal",
+      "status": "pass"
+    },
+    {
+      "id": "database-ownership",
+      "status": "pass"
+    }
+  ]
+}

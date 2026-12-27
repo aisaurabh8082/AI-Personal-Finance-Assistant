@@ -89,3 +89,48 @@ export type GoalReceipt = Prisma.GoalReceiptModel
  * 
  */
 export type GoalMilestone = Prisma.GoalMilestoneModel
+/**
+ * Model AIRequestRecord
+ * 
+ */
+export type AIRequestRecord = Prisma.AIRequestRecordModel
+/**
+ * Model AIAttempt
+ * 
+ */
+export type AIAttempt = Prisma.AIAttemptModel
+/**
+ * Model AIPrice
+ * 
+ */
+export type AIPrice = Prisma.AIPriceModel
+/**
+ * Model AIPreference
+ * 
+ */
+export type AIPreference = Prisma.AIPreferenceModel
+/**
+ * Model AICache
+ * 
+ */
+export type AICache = Prisma.AICacheModel
+/**
+ * Model AIRate
+ * 
+ */
+export type AIRate = Prisma.AIRateModel
+/**
+ * Model AIReservation
+ * 
+ */
+export type AIReservation = Prisma.AIReservationModel
+/**
+ * Model AILease
+ * 
+ */
+export type AILease = Prisma.AILeaseModel
+/**
+ * Model AICircuit
+ * 
+ */
+export type AICircuit = Prisma.AICircuitModel

@@ -1,3 +1,4 @@
+import { workflows } from './financial-ai'
 import { dashboardFixture } from '../../backend/tests/dashboard-fixture'
 import { expect, test, type Page } from '@playwright/test'
 import { createRequire } from 'node:module'
@@ -173,8 +174,8 @@ test.describe('financial dashboard verification', () => {
     const { id } = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } })
     await dashboardFixture(prisma, id)
     const month = page.getByLabel('Dashboard month')
-    const cards = page.locator('.metrics')
-    const table = page.getByRole('table')
+    const cards = page.locator('.metrics').first()
+    const table = page.getByRole('table').first()
     await month.fill('2026-11')
     await expect(cards).toContainText('77.27%')
     await expect(cards.locator('strong').first()).toHaveText('\u20b985,000')
@@ -307,7 +308,7 @@ test('dashboard create, monthly edit, move, cancel and delete synchronize both p
   await dialog.getByText('Save Transaction').click()
   await expect(page.getByText('Rail ticket')).toBeVisible()
   await expect(page.getByLabel('Dashboard month')).toHaveValue('2024-12')
-  await expect(page.locator('.metrics')).toContainText('-\u20b9125.5')
+  await expect(page.locator('.metrics').first()).toContainText('-\u20b9125.5')
   await page.getByRole('link', { name: 'Transactions' }).click()
   await page.getByLabel('Transaction month').fill('2024-12')
   await expect(page.getByText('Rail ticket')).toBeVisible()
@@ -322,7 +323,7 @@ test('dashboard create, monthly edit, move, cancel and delete synchronize both p
   await dialog.getByLabel('Description').fill('Salary payment')
   await dialog.getByText('Update Transaction').click()
   await expect(page.getByLabel('Transaction month')).toHaveValue('2025-01')
-  await expect(page.locator('.metrics')).toContainText('\u20b9125.5')
+  await expect(page.locator('.metrics').first()).toContainText('\u20b9125.5')
   await page.getByLabel('Delete Salary payment').click()
   await dialog.getByText('Cancel').click()
   await page.getByLabel('Delete Salary payment').click()
@@ -1009,3 +1010,5 @@ test('goal allocations, shortfall, archive and persistence across sessions', asy
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText('Dream Car')).toHaveCount(0)
 })
+
+workflows(backend,registerAndLogin)

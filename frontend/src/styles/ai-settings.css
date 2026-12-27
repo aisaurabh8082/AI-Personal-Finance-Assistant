@@ -1,0 +1,13 @@
+.preferences-ai .meter-note { display:flex; align-items:center; gap:10px }
+.preferences-ai .meter-controls { margin-top:18px }
+.preferences-ai .meter-controls input { width:auto; accent-color:#00896e }
+.preferences-ai .meter-controls button { width:auto; color:#633cb0 }
+.limit-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:16px; margin:22px 0 }
+.limit-fields>div { background:#f6f8fc; border-radius:14px; padding:16px; display:grid; gap:8px; align-content:start }
+.limit-fields label { display:grid; gap:9px; font-weight:600 }
+.limit-fields input { width:100%; min-width:0; border-radius:8px; padding:10px; border:1px solid #ced7e6; font:inherit; background:white; color:#182b4d }
+.limit-fields progress { width:100%; accent-color:#00896e }
+.preferences-ai .save-prefs { background:#00795f; color:white; padding:12px 20px }
+.preferences-ai [role=alert] { color:#a52b30 }
+.preferences-ai [role=status] { margin-top:12px }
+

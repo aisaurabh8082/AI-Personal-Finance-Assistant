@@ -107,6 +107,10 @@ export function balances(userId: string, today: string, filters: Prisma.Sql) {
 
 export async function list(userId: string, q: GoalQuery) {
   const today = currentDate();
+  return prisma.$transaction(tx => listAtSnapshot(tx, userId, q, today), { isolationLevel: 'RepeatableRead' });
+}
+
+export async function listAtSnapshot(tx: Tx, userId: string, q: GoalQuery, today: string) {
   const filters = sql`
     ${q.includeArchived ? Prisma.empty : sql`AND lifecycle_status <> 'ARCHIVED'`}
     ${q.search ? sql`AND strpos(lower(g.name), lower(${q.search})) > 0` : Prisma.empty}
@@ -117,7 +121,6 @@ export async function list(userId: string, q: GoalQuery) {
   const direction = q.sortOrder === 'asc' ? sql`ASC` : sql`DESC`;
   const { page, limit } = q;
   type Page = { total: number, invalid: boolean, id: string | null } & Ledger;
-  return prisma.$transaction(async tx => {
     // A left join keeps the count even when OFFSET goes beyond the last record.
     const rows = await tx.$queryRaw<Page[]>`${balances(userId, today, filters)},
       matches AS (SELECT * FROM evaluated ${q.status ? sql`WHERE effective = ${q.status}` : Prisma.empty}),
@@ -135,7 +138,6 @@ export async function list(userId: string, q: GoalQuery) {
     const goals = rows.flatMap(r => r.id ? [goalView(byId.get(r.id)!, allocation(r.deposits, r.releases), today)] : []);
     return { goals, pagination: { currentPage: page, pageSize: limit, totalRecords, totalPages,
       hasNextPage: page < totalPages, hasPreviousPage: page > 1 && totalRecords > 0 } };
-  }, { isolationLevel: 'RepeatableRead' });
 }
 
 async function portfolio(userId: string, tx: Tx, today: string) {

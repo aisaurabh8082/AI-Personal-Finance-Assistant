@@ -1,5 +1,12 @@
 import type { ErrorRequestHandler } from 'express';
 
+// Only explicitly mapped, public errors may bypass generic 5xx masking.
+export class PublicApiError extends Error {
+  constructor(readonly statusCode: number, readonly code: string, message: string) {
+    super(message);
+  }
+}
+
 class HttpError extends Error {
   constructor(
     message: string,
@@ -44,6 +51,10 @@ function diagnostic(error: unknown) {
 }
 
 const errorHandler: ErrorRequestHandler = (error: unknown, request, response, _next) => {
+  if (error instanceof PublicApiError) {
+    response.status(error.statusCode).json({ status: 'error', code: error.code, message: error.message });
+    return;
+  }
   const statusCode = getErrorStatus(error);
   const isServerError = statusCode >= 500;
 

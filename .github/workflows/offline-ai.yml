@@ -1,0 +1,51 @@
+name: Offline finance AI checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
+      BLOCK_OPENAI_NETWORK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: |
+          npm ci
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          echo "PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+          cd frontend
+          npx playwright install --with-deps chromium
+      - run: |
+          npm --prefix backend run db:validate
+          npm --prefix backend run db:generate
+          cd backend
+          npx tsc --noEmit
+      - run: npm run test:ai:integration
+      - run: npm --prefix frontend run lint
+      - run: npm --prefix frontend test -- --maxWorkers=2
+      - id: evaluation
+        run: npm run eval:ai
+      - run: npm run test:ai:e2e
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evaluation.outcome != 'skipped'
+        with:
+          name: sanitized-offline-evaluation
+          path: |
+            docs/testing/evaluation/offline.json
+            docs/testing/evaluation/offline.md
+          retention-days: 14
+

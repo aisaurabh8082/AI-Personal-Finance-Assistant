@@ -1,12 +1,9 @@
+import { Gauge } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { BudgetBell, type AlertSource } from './BudgetAlerts'
 import { NavLink } from 'react-router'
 import { ArrowLeftRight, ChartColumn, ChartPie, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, Sparkles, Target, TrendingUp, X } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-
-const upcoming = [
-  ['AI Assistant', Sparkles],
-] as const
 
 function Sidebar({ close, children }: { close?: () => void, children: ReactNode }) {
   return <aside className="finance-nav" aria-label="Sidebar">
@@ -19,10 +16,9 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
       <NavLink to="/budgets" onClick={close} aria-label="Budgets" title="Budgets"><ChartPie /><span>Budgets</span></NavLink>
       <NavLink to="/goals" onClick={close} aria-label="Financial Goals" title="Financial Goals"><Target /><span>Financial Goals</span></NavLink>
       <NavLink to="/analytics" onClick={close} aria-label="Analytics" title="Analytics"><ChartColumn /><span>Analytics</span></NavLink>
+      <NavLink to="/ai-usage" onClick={close} aria-label="AI Usage" title="AI Usage"><Gauge /><span>AI Usage</span></NavLink>
+      <NavLink to="/ai-insights" onClick={close} aria-label="AI Insights" title="AI Insights"><Sparkles /><span>AI Insights</span></NavLink>
       <NavLink to="/settings" onClick={close} aria-label="Settings" title="Settings"><Settings /><span>Settings</span></NavLink>
-      {upcoming.map(([label, Icon]) => <button key={label} disabled title={label + ' · Coming soon'} aria-label={label + ' coming soon'}>
-        <Icon /><span>{label}</span><small>Soon</small>
-      </button>)}
     </nav>
     {children}
   </aside>

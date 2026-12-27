@@ -10,6 +10,9 @@ const frontend = resolve(backend, '../frontend')
 const bin = process.env.PG_BIN || (process.platform === 'win32'
   ? 'C:/Program Files/PostgreSQL/19/bin' : '')
 const mode = process.argv[2] ?? 'api'
+const live=mode==='eval-live'
+if(live && (process.env.CI || !process.argv.includes('--approve-paid-synthetic') || !process.env.EVAL_OPENAI_KEY))
+  throw Error('Explicit non-CI live approval and dedicated credentials required')
 const password = randomBytes(32).toString('hex')
 const port = await new Promise((accept, reject) => {
   const socket = createServer().on('error', reject).listen(0, '127.0.0.1', () => {
@@ -21,9 +24,10 @@ const port = await new Promise((accept, reject) => {
 // Never derive any connection details from the app's .env or libpq defaults.
 const env = { ...process.env }
 for (const key of Object.keys(env)) {
-  if (/^(PG|PRISMA_|DOTENV_|NODE_OPTIONS|DATABASE_URL|JWT_|VITE_)/i.test(key)) delete env[key]
+  if (/^(PG|EVAL_OPENAI_|PRISMA_|DOTENV_|NODE_OPTIONS|DATABASE_URL|JWT_|VITE_|OPENAI_|AI_)/i.test(key)) delete env[key]
 }
 Object.assign(env, {
+  BLOCK_OPENAI_NETWORK: '1',
   DATABASE_URL: 'postgresql://auth_test:' + password + '@127.0.0.1:' + port + '/ai_finance_assistant_test',
   JWT_SECRET: randomBytes(32).toString('hex'),
   JWT_ISSUER: 'finance-test', JWT_AUDIENCE: 'finance-test-api',
@@ -63,7 +67,11 @@ try {
   run(node, ['tests/verify-database.cjs', data])
   run(node, [prisma, 'migrate', 'deploy'])
   run(node, [prisma, 'generate'])
-  if (mode === 'e2e' || mode === 'demo') {
+  if (mode === 'eval' || live) {
+    const isolated={...env}
+    if(live) Object.assign(isolated,{EVAL_SESSION:'approved',BLOCK_OPENAI_NETWORK:'0',OPENAI_API_KEY:process.env.EVAL_OPENAI_KEY})
+    run(node,['--import','tsx','tests/evaluation/run.ts',mode],{env:isolated})
+  } else if (mode === 'e2e' || mode === 'demo') {
     run(node, ['node_modules/typescript/bin/tsc'])
     // Bundle production React without passing test database or signing credentials to Vite.
     const clientEnv = { ...env, NODE_ENV: 'production' }
@@ -72,12 +80,19 @@ try {
     run(node, ['node_modules/vite/bin/vite.js', 'build', '--outDir', 'node_modules/auth-site'],
       { cwd: frontend, env: clientEnv })
     if (mode === 'demo') run(node, [resolve(backend, '../demo/record-demo.mjs'), ...process.argv.slice(3)], { cwd: frontend })
-    else run(node, ['node_modules/@playwright/test/cli.js', 'test'], { cwd: frontend })
+    else {
+      run(node, ['node_modules/@playwright/test/cli.js','test','auth.spec.ts','transactions.spec.ts'],{cwd:frontend})
+      run(node, ['node_modules/@playwright/test/cli.js','test','--config','playwright.insights.config.ts'],{cwd:frontend})
+    }
   } else {
     const vitestCoverage = mode === 'coverage' ? ['--coverage', '--coverage.include=src/**/*.ts',
       '--coverage.exclude=src/generated/**', '--coverage.reporter=text', '--coverage.reporter=json-summary'] : []
-    run(node, ['node_modules/vitest/vitest.mjs', 'run', '--reporter=verbose', '--testTimeout=90000', ...vitestCoverage,
-      'tests/goal-api.test.ts', 'tests/contributions.test.ts',
+    // The admission suite exercises shared application limits and circuit state.
+    run(node, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=1', '--reporter=verbose', '--testTimeout=90000','tests/insights.test.ts'])
+    // Bound simultaneous Prisma pools and Vitest forks on local PostgreSQL.
+    run(node, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=3', '--reporter=verbose', '--testTimeout=90000', ...vitestCoverage,
+      'tests/evaluation.test.ts','tests/usage.test.ts', 'tests/ai.test.ts', 'tests/ai-service.test.ts', 'tests/financial-context.test.ts', 'tests/financial-prompt.test.ts',
+      'tests/structured.test.ts', 'tests/goal-api.test.ts', 'tests/contributions.test.ts',
       'tests/goals.test.ts', 'tests/validation.test.ts', 'tests/categories.test.ts', 'tests/transactions.test.ts', 'tests/budgets.test.ts', 'tests/budget-api.test.ts', 'tests/notifications.test.ts'])
     const coverage = mode === 'coverage' ? ['--experimental-test-coverage',
       '--test-coverage-include=src/**/*.ts', '--test-coverage-exclude=src/generated/**'] : []
