@@ -56,7 +56,7 @@ export async function buildFinancialContext(userId: string, input: z.input<typeo
       return aliases.get(id)!;
     }
     const data = advanced?.analytics;
-    const topCategories = categories?.map(row => ({ ...row, category: alias(row.categoryId) })) ?? null;
+    const topCategories = categories?.map(row => ({ ...row, label: row.name, category: alias(row.categoryId) })) ?? null;
     const categoryBudgets = categoryRows?.map(row => ({ ...row, category: alias(row.categoryId) })) ?? null;
     const recurringExpenses = data?.recurringExpenses.sort((a,b) =>
       b.occurrenceCount - a.occurrenceCount || new Decimal(b.estimatedMonthlyCost).cmp(a.estimatedMonthlyCost)

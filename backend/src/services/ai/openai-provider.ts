@@ -3,7 +3,7 @@ import { zodTextFormat } from 'openai/helpers/zod';
 import { config } from '../../config/env';
 import { getOpenAIClient } from '../../config/openai';
 import { AIError } from './errors';
-import type { AIProvider, AIUsage, ProviderRequest } from './types';
+import type { AIProvider, AIUsage, ProviderRequest, ProviderToolCall } from './types';
 
 function normalize(error: unknown, usage?: AIUsage): AIError {
   const { status, code, type } = (error ?? {}) as { status?: number; code?: string; type?: string };
@@ -49,6 +49,7 @@ export class OpenAIProvider implements AIProvider {
       model: request.model,
       input: request.input,
       ...(request.instructions !== undefined && { instructions: request.instructions }),
+      ...(request.tools && { tools: request.tools }),
       max_output_tokens: request.maxOutputTokens,
       store: false,
     };
@@ -57,8 +58,8 @@ export class OpenAIProvider implements AIProvider {
       const client = getOpenAIClient(settings);
       request.diagnostic.stage='provider_request';
       const pending = (signal
-        ? client.responses.create(params, { signal })
-        : client.responses.create(params));
+        ? client.responses.create(params as any, { signal })
+        : client.responses.create(params as any));
       // SDK promises expose transport metadata separately from the response body.
       const envelope=typeof pending.withResponse==='function' ? await pending.withResponse() : undefined;
       const result=envelope ? envelope.data : await pending;
@@ -94,9 +95,12 @@ export class OpenAIProvider implements AIProvider {
       if (request.format && result.incomplete_details?.reason === 'max_output_tokens')
         throw new AIError('AI_OUTPUT_LIMIT', usage);
       if (result.status !== 'completed') throw new AIError('AI_INCOMPLETE_RESPONSE', usage);
-      const text = result.output_text?.trim();
-      if (!text) throw new AIError('AI_EMPTY_RESPONSE', usage);
-      return { text, ...(usage && { usage }) };
+      const toolCalls: ProviderToolCall[] = (result.output ?? []).filter((item: any) => item?.type === 'function_call')
+        .map((item: any) => ({ callId: item.call_id, name: item.name, arguments: item.arguments }))
+        .filter((item: ProviderToolCall) => /^[\w.-]{1,80}$/.test(item.callId) && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(item.name));
+      const text = result.output_text?.trim() ?? '';
+      if (!text && !toolCalls.length) throw new AIError('AI_EMPTY_RESPONSE', usage);
+      return { text, ...(toolCalls.length && { toolCalls }), providerItems: result.output, ...(usage && { usage }) };
     } catch (error) {
       if(error instanceof AIError || request.diagnostic.stage==='provider_client')throw error;
       request.diagnostic.provider(error);

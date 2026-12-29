@@ -13,6 +13,22 @@ export const usageRepository = {
       return tx.aIAttempt.create({ data: { requestId, provider, number } });
     });
   },
+  startReserved(requestId: string, provider: string, number: number) {
+    return prisma.aIAttempt.create({ data: { requestId, provider, number } });
+  },
+  finishAttempt(id: string, data: Prisma.AIAttemptUpdateInput) {
+    return prisma.aIAttempt.update({ where: { id, status: 'pending' }, data });
+  },
+  async finishUnattempted(id: string, data: Prisma.AIRequestRecordUpdateInput) {
+    await prisma.$transaction(async tx=>{
+      const attempt=await tx.aIAttempt.findFirst({where:{requestId:id},select:{id:true}});
+      if(attempt)throw new Error('Cannot release a reservation after an attempt was recorded.');
+      await tx.aIReservation.deleteMany({where:{requestId:id}});
+      await tx.aILease.deleteMany({where:{owner:id}});
+      await tx.aICircuit.updateMany({where:{trial:id},data:{trial:null}});
+      await tx.aIRequestRecord.update({where:{id,status:'pending'},data});
+    });
+  },
   async finish(id: string, data: Prisma.AIRequestRecordUpdateInput,
     attempt?: { id: string; data: Prisma.AIAttemptUpdateInput; retry: boolean; retryAfter: number|undefined }) {
     // Guard transitions and commit the terminal attempt and request together.

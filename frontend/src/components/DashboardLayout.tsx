@@ -1,4 +1,4 @@
-import { Gauge } from 'lucide-react'
+import { Gauge, MessagesSquare } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { BudgetBell, type AlertSource } from './BudgetAlerts'
 import { NavLink } from 'react-router'
@@ -18,6 +18,7 @@ function Sidebar({ close, children }: { close?: () => void, children: ReactNode 
       <NavLink to="/analytics" onClick={close} aria-label="Analytics" title="Analytics"><ChartColumn /><span>Analytics</span></NavLink>
       <NavLink to="/ai-usage" onClick={close} aria-label="AI Usage" title="AI Usage"><Gauge /><span>AI Usage</span></NavLink>
       <NavLink to="/ai-insights" onClick={close} aria-label="AI Insights" title="AI Insights"><Sparkles /><span>AI Insights</span></NavLink>
+      <NavLink to="/ai-chat" onClick={close} aria-label="AI Assistant" title="AI Assistant"><MessagesSquare /><span>AI Assistant</span></NavLink>
       <NavLink to="/settings" onClick={close} aria-label="Settings" title="Settings"><Settings /><span>Settings</span></NavLink>
     </nav>
     {children}

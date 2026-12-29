@@ -4,12 +4,19 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, unlinkSync } from 'no
 import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import dotenv from 'dotenv'
 
 const backend = fileURLToPath(new URL('../', import.meta.url))
 const frontend = resolve(backend, '../frontend')
+const testEnvPath = join(backend, '.env.test')
+const localTestEnvPath = join(backend, '.env.test.local')
+dotenv.config({ path: testEnvPath, override: false })
+dotenv.config({ path: localTestEnvPath, override: false })
 const bin = process.env.PG_BIN || (process.platform === 'win32'
   ? 'C:/Program Files/PostgreSQL/19/bin' : '')
 const mode = process.argv[2] ?? 'api'
+const external = process.env.TEST_DATABASE_MODE === 'external'
+if (external && !process.env.TEST_DATABASE_URL) throw Error(`TEST_DATABASE_URL is required. Configure ${testEnvPath} or ${localTestEnvPath}.`)
 const live=mode==='eval-live'
 if(live && (process.env.CI || !process.argv.includes('--approve-paid-synthetic') || !process.env.EVAL_OPENAI_KEY))
   throw Error('Explicit non-CI live approval and dedicated credentials required')
@@ -37,6 +44,10 @@ Object.assign(env, {
   VITE_API_BASE_URL: 'http://127.0.0.1:15000',
   DOTENV_CONFIG_PATH: join(backend, 'tests', '.env.disabled'),
 })
+if (external) {
+  env.DATABASE_URL = process.env.TEST_DATABASE_URL
+  env.EXTERNAL_TEST_DATABASE = '1'
+}
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -46,11 +57,16 @@ function run(command, args, options = {}) {
   if (result.status !== 0) throw new Error(command + ' failed')
 }
 
-const dir = mkdtempSync(join(backend, 'node_modules', 'auth-pg-'))
-const data = join(dir, 'data')
+const dir = external ? null : mkdtempSync(join(backend, 'node_modules', 'auth-pg-'))
+if (external) console.log('Using externally managed PostgreSQL test database. No PostgreSQL process will be launched.')
+const safeDir = dir ?? backend
+const data = dir ? join(dir, 'data') : backend
 const ctl = join(bin, 'pg_ctl')
 let started = false
 try {
+  if (external) {
+    run(process.execPath, ['tests/verify-database.cjs'])
+  } else {
   const pw = join(dir, 'pw')
   writeFileSync(pw, password, { mode: 0o600 })
   run(join(bin, 'initdb'), ['-D', data, '-U', 'auth_test', '--auth=scram-sha-256',
@@ -80,6 +96,7 @@ try {
   started = true
   run(join(bin, 'createdb'), ['-h', '127.0.0.1', '-p', String(port), '-U', 'auth_test',
     '-w', 'ai_finance_assistant_test'], { env: { ...env, PGPASSWORD: password } })
+  }
   const node = process.execPath
   const prisma = 'node_modules/prisma/build/index.js'
   run(node, ['tests/verify-database.cjs', data])
@@ -109,7 +126,7 @@ try {
     run(node, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=1', '--reporter=verbose', '--testTimeout=90000','tests/insights.test.ts'])
     // Bound simultaneous Prisma pools and Vitest forks on local PostgreSQL.
     run(node, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=3', '--reporter=verbose', '--testTimeout=90000', ...vitestCoverage,
-      'tests/evaluation.test.ts','tests/usage.test.ts', 'tests/ai.test.ts', 'tests/ai-service.test.ts', 'tests/financial-context.test.ts', 'tests/financial-prompt.test.ts',
+      'tests/evaluation.test.ts','tests/usage.test.ts', 'tests/chat-repository.test.ts', 'tests/chat-api.test.ts', 'tests/ai.test.ts', 'tests/ai-service.test.ts', 'tests/financial-context.test.ts', 'tests/financial-prompt.test.ts',
       'tests/structured.test.ts', 'tests/goal-api.test.ts', 'tests/contributions.test.ts',
       'tests/goals.test.ts', 'tests/validation.test.ts', 'tests/categories.test.ts', 'tests/transactions.test.ts', 'tests/budgets.test.ts', 'tests/budget-api.test.ts', 'tests/notifications.test.ts'])
     const coverage = mode === 'coverage' ? ['--experimental-test-coverage',
@@ -118,7 +135,7 @@ try {
       'tests/auth.test.ts', 'tests/finance.test.ts', 'tests/dashboard.test.ts', 'tests/calculations.test.ts'])
   }
 } finally {
-  if (started) run(ctl, ['-D', data, '-m', 'fast', '-w', 'stop'])
+  if (started && !external) run(ctl, ['-D', data, '-m', 'fast', '-w', 'stop'])
   // Only the directory returned by this invocation of mkdtemp can be removed.
-  rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+  if (dir) rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
 }

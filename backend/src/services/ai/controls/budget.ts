@@ -106,12 +106,13 @@ export async function settle(tx:Tx,id:string,code:AIErrorCode|undefined,retryAft
   await tx.$executeRaw`LOCK TABLE ai_reservations IN SHARE ROW EXCLUSIVE MODE`;
   const hold=await tx.aIReservation.findUnique({where:{requestId:id}});
   if(!hold)return;
-  const attempt=await tx.aIAttempt.findFirstOrThrow({where:{requestId:id}});
-  const unknown=attempt.totalTokens===null || attempt.inputTokens===null || attempt.outputTokens===null
-    || attempt.totalTokens!==attempt.inputTokens+attempt.outputTokens || (hold.usd!==null && attempt.costUsd===null);
+  const attempts=await tx.aIAttempt.findMany({where:{requestId:id}, orderBy:{number:'asc'}});
+  if (!attempts.length) throw new AIError('AI_USAGE_UNRESOLVED');
+  const unknown=attempts.some(attempt => attempt.totalTokens===null || attempt.inputTokens===null || attempt.outputTokens===null
+    || attempt.totalTokens!==attempt.inputTokens!+attempt.outputTokens! || (hold.usd!==null && attempt.costUsd===null));
   await tx.aIReservation.update({where:{requestId:id},data:{state:unknown?'unknown':'settled'}});
   if(code || !hold.key.startsWith('insight:')) await tx.aILease.deleteMany({where:{owner:id}});
-  const where={provider:attempt.provider};
+  const where={provider:attempts[0]!.provider};
   const c=await tx.aICircuit.findUniqueOrThrow({where});
   if(c.state!=='CLOSED' && c.trial!==id)return;
   const hard=['AI_INVALID_API_KEY','AI_ACCESS_DENIED','AI_INSUFFICIENT_QUOTA','AI_MODEL_UNAVAILABLE'].includes(code??'');

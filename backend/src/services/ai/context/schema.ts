@@ -34,7 +34,7 @@ const days = z.object({ total: money, days: count, average: money });
 const alert = z.enum(['CRITICAL', 'WARNING']).nullable();
 const budgetStatus = z.enum(['ON_TRACK', 'APPROACHING_LIMIT', 'LIMIT_REACHED', 'EXCEEDED']);
 export const sections = {
-  topCategories: z.array(z.object({ category, expenseAmount: money, percentage: percent, transactionCount: count })),
+  topCategories: z.array(z.object({ category, label: z.string().trim().min(1).max(80).optional().default(''), expenseAmount: money, percentage: percent, transactionCount: count })),
   patterns: z.object({
     averageDailySpending: money, highestIndividualExpense: money.nullable(),
     highestSpendingDay: z.object({ date, amount: money }).nullable(), weekday: days, weekend: days,

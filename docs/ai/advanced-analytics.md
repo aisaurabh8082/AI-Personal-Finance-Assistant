@@ -1,0 +1,7 @@
+# Advanced spending and savings analytics
+
+`GET /api/analytics/advanced` uses the authenticated account and the same validated date-range query as the core analytics API. The route loads the selected range plus six preceding calendar months in one bounded query. The specialized paths (`/spending-patterns`, `/category-growth`, `/recurring-expenses`, `/savings-consistency`, `/anomalies`, and `/insights`) use the same authenticated service and return the combined response for backwards-compatible clients.
+
+Money values are returned as two-decimal strings. Calendar-day averages include days with no expenses and use UTC date keys corresponding to the application's Asia/Kolkata date boundaries. Recurrence is limited to one normalized description/category occurrence per month, requires three consecutive months and amounts within 10% of the median. Anomalies require five earlier same-category observations and are flagged at three times the median plus INR 1,000. These are deterministic indicators, not fraud or subscription conclusions.
+
+Category growth joins categories by their immutable IDs and includes categories found in either period, including archived categories. Empty periods use null metrics where a denominator is unavailable. Savings consistency counts only months with recorded activity and reports positive months divided by active months. Future AI tools can call the service functions without Express or provider dependencies.

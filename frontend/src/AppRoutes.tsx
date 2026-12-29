@@ -15,6 +15,7 @@ import AIInsights from './pages/AIInsights'
 
 const AISettings = lazy(() => import('./pages/AISettings'))
 const AIUsage = lazy(() => import('./pages/AIUsage'))
+const AIChat = lazy(() => import('./pages/AIChat'))
 
 export function AppRoutes() {
   return (
@@ -37,6 +38,7 @@ export function AppRoutes() {
             <Route path="/ai-settings" element={<Suspense fallback={<div role="status">Loading preferences…</div>}><AISettings /></Suspense>} />
             <Route path="/ai-usage" element={<Suspense fallback={<div role="status">Loading dashboard…</div>}><AIUsage /></Suspense>} />
             <Route path="/ai-insights" element={<AIInsights />} />
+            <Route path="/ai-chat" element={<Suspense fallback={<div role="status">Loading assistant…</div>}><AIChat /></Suspense>} />
           </Route>
         </Route>
       </Routes>
