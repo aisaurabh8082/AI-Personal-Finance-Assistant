@@ -38,7 +38,12 @@ const schema = { type:'object', additionalProperties:false, properties:{ query:{
 const scenarioParameters = { type:'object', additionalProperties:false, properties:{ query:schema.properties.query, reductionPercentage:{type:'number',minimum:0,maximum:100}, category:{type:'string',minLength:1,maxLength:80} }, required:['query','reductionPercentage','category'] };
 const parse=(args:unknown)=>toolArgs.parse(args);
 const categoryMatches=(row:{category:string;label:string}, query:string) => row.category.toLowerCase() === query.trim().toLowerCase() || row.label.toLowerCase() === query.trim().toLowerCase();
-async function context(ctx:ToolContext,args:unknown){const a=parse(args);return buildFinancialContext(ctx.userId,a.query);}
+import { inspectChatInput } from './guardrails';
+async function context(ctx:ToolContext,args:unknown){
+  const a=parse(args);
+  return buildFinancialContext(ctx.userId,a.query,{}, name =>
+    name.length <= 80 && inspectChatInput(name).decision === 'ALLOW' ? name : undefined);
+}
 const registry:ToolDefinition[] = [
   {name:'getIncomeSummary',description:'Get the authenticated user recorded income summary for a reporting period.',version:'1.0.0',privacy:'financial',parameters:schema,args:toolArgs,result:periodResult,execute:async(ctx,args)=>{const c=await context(ctx,args);return{reportingPeriod:c.reportingPeriod,currency:c.currency,totalIncome:c.financialSummary.totalIncome,transactionCount:c.financialSummary.incomeTransactionCount,dataAvailable:c.dataQuality.hasActivity}}},
   {name:'getExpenseSummary',description:'Get the authenticated user recorded expense summary for a reporting period.',version:'1.0.0',privacy:'financial',parameters:schema,args:toolArgs,result:periodResult,execute:async(ctx,args)=>{const c=await context(ctx,args);return{reportingPeriod:c.reportingPeriod,currency:c.currency,totalExpenses:c.financialSummary.totalExpenses,transactionCount:c.financialSummary.expenseTransactionCount,dataAvailable:c.dataQuality.hasActivity}}},

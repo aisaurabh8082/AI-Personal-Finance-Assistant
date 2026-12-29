@@ -50,14 +50,15 @@ export class Diagnostic {
     this.providerType=allowed(e.type,types)??allowed(e.name,types);
     const details=e.incomplete_details;
     const reason=details && typeof details==='object' ? (details as Record<string,unknown>).reason : e.reason;
-    if(typeof reason==='string' && /^[a-z_]{1,80}$/.test(reason)) this.incompleteReason=reason;
+    this.incompleteReason=reason==='max_output_tokens' || reason==='content_filter' ? reason : null;
   }
 
   failure(original:unknown,failure:AIError){
     const e=(original??{}) as Record<string,unknown>;
     console.error(JSON.stringify({event:'ai_failure',requestId:this.requestId,stage:this.stage,
       model:safeModel(this.model),outputLimit:this.outputLimit??null,
-      providerRequestId:this.providerRequestId,httpStatus:this.httpStatus,providerCode:this.providerCode,incompleteReason:this.incompleteReason,
+      providerRequestId:this.providerRequestId,httpStatus:this.httpStatus,providerCode:this.providerCode,
+      ...(this.incompleteReason && { incompleteReason:this.incompleteReason }),
       errorType:this.providerType??allowed(e.name,types)??'UnknownError',
       databaseCode:typeof e.code==='string' && /^P\d{4}$/.test(e.code)?e.code:null,
       ...(failure.validation && { ...failure.validation,
