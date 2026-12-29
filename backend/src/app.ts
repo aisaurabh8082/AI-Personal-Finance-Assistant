@@ -18,6 +18,7 @@ import advancedAnalyticsRouter from './routes/advanced-analytics.routes';
 import budgetGoalAnalyticsRouter from './routes/budget-goal-analytics.routes';
 import reportRouter from './routes/report.routes';
 import dashboardAnalyticsRouter from './routes/dashboard-analytics.routes';
+import chatRouter from './routes/chat.routes';
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/chat', chatRouter);
 app.use('/api/settings/notifications', notificationRouter);
 app.use('/api/goals', goalRouter);
 app.use('/api/budgets', budgetRouter);

@@ -30,12 +30,13 @@ export function internalFailure(error:unknown,fallback:AIErrorCode='AI_INTERNAL_
 
 export class Diagnostic {
   stage='request';
-  versions?: {templateVersion:string;schemaVersion:string};
+  versions?: {templateVersion:string;schemaVersion?:string};
   private start=performance.now();
   private providerRequestId:string|null=null;
   private httpStatus:number|null=null;
   private providerCode:string|null=null;
   private providerType:string|null=null;
+  private incompleteReason:string|null=null;
   constructor(private requestId:string,private model:string|undefined,public outputLimit:number|undefined){}
 
   provider(source:unknown,receivedStatus?:number){
@@ -47,6 +48,9 @@ export class Diagnostic {
       this.httpStatus=e.status;
     this.providerCode=allowed(e.code,providerCodes);
     this.providerType=allowed(e.type,types)??allowed(e.name,types);
+    const details=e.incomplete_details;
+    const reason=details && typeof details==='object' ? (details as Record<string,unknown>).reason : e.reason;
+    this.incompleteReason=reason==='max_output_tokens' || reason==='content_filter' ? reason : null;
   }
 
   failure(original:unknown,failure:AIError){
@@ -54,6 +58,7 @@ export class Diagnostic {
     console.error(JSON.stringify({event:'ai_failure',requestId:this.requestId,stage:this.stage,
       model:safeModel(this.model),outputLimit:this.outputLimit??null,
       providerRequestId:this.providerRequestId,httpStatus:this.httpStatus,providerCode:this.providerCode,
+      ...(this.incompleteReason && { incompleteReason:this.incompleteReason }),
       errorType:this.providerType??allowed(e.name,types)??'UnknownError',
       databaseCode:typeof e.code==='string' && /^P\d{4}$/.test(e.code)?e.code:null,
       ...(failure.validation && { ...failure.validation,

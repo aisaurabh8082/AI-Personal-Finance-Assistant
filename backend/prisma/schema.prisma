@@ -31,8 +31,53 @@ model User {
   transactions            Transaction[]
   financialGoals          FinancialGoal[]
   goalContributions       GoalContribution[]
+  chatConversations       ChatConversation[]
 
   @@map("users")
+}
+
+model ChatConversation {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  title         String        @default("New conversation") @db.VarChar(120)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  lastMessageAt DateTime?     @map("last_message_at")
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  messages      ChatMessage[]
+  aiRequests    AIRequestRecord[]
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([userId, lastMessageAt(sort: Desc), id(sort: Desc)])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid()) @db.Uuid
+  conversationId String           @map("conversation_id") @db.Uuid
+  role           ChatMessageRole
+  content        String           @db.Text
+  status         ChatMessageStatus
+  sequence       Int
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  aiRequests     AIRequestRecord[]
+
+  @@unique([conversationId, sequence])
+  @@map("chat_messages")
+}
+
+enum ChatMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum ChatMessageStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
 }
 
 enum TransactionType {
@@ -232,28 +277,34 @@ model GoalMilestone {
 }
 
 model AIRequestRecord {
-  id              String         @id @db.Uuid
-  userId          String         @map("user_id") @db.Uuid
-  user            User           @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  provider        String
-  model           String?
-  feature         String
-  templateId      String?        @map("template_id")
-  templateVersion String?        @map("template_version")
-  schemaVersion   String?        @map("schema_version")
-  status          String         @default("pending")
-  errorCode       String?        @map("error_code")
-  durationMs      Int?           @map("duration_ms")
-  createdAt       DateTime       @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) @map("created_at") @db.Timestamp(3)
-  completedAt     DateTime?      @map("completed_at") @db.Timestamp(3)
-  attempts        AIAttempt[]
-  cacheHit        Boolean?       @map("cache_hit")
-  reservation     AIReservation?
+  id                 String          @id @db.Uuid
+  userId             String          @map("user_id") @db.Uuid
+  user               User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  provider           String
+  model              String?
+  feature            String
+  templateId         String?         @map("template_id")
+  templateVersion    String?         @map("template_version")
+  schemaVersion      String?         @map("schema_version")
+  status             String          @default("pending")
+  errorCode          String?         @map("error_code")
+  durationMs         Int?            @map("duration_ms")
+  createdAt          DateTime        @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) @map("created_at") @db.Timestamp(3)
+  completedAt        DateTime?       @map("completed_at") @db.Timestamp(3)
+  attempts           AIAttempt[]
+  cacheHit           Boolean?        @map("cache_hit")
+  reservation        AIReservation?
+  chatConversationId String?         @map("chat_conversation_id") @db.Uuid
+  chatMessageId      String?         @map("chat_message_id") @db.Uuid
+  inputHash          String?         @map("input_hash") @db.VarChar(64)
+  chatConversation   ChatConversation? @relation(fields: [chatConversationId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  chatMessage        ChatMessage?    @relation(fields: [chatMessageId], references: [id], onDelete: SetNull, onUpdate: Restrict)
 
   @@index([userId, createdAt, id])
   @@index([feature, createdAt])
   @@index([model, createdAt])
   @@index([status, createdAt])
+  @@index([feature, status, createdAt])
   @@map("ai_requests")
 }
 
@@ -312,10 +363,11 @@ model AIPrice {
 }
 
 model AIPreference {
-  userId   String @id @map("user_id") @db.Uuid
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  revision BigInt @default(0)
-  settings Json   @default("{}")
+  userId        String    @id @map("user_id") @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision      BigInt    @default(0)
+  settings      Json      @default("{}")
+  chatConsentAt DateTime? @map("chat_consent_at") @db.Timestamp(3)
 
   @@map("ai_preferences")
 }

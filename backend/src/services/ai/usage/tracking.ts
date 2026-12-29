@@ -33,15 +33,18 @@ export class Tracker {
   private attempt: undefined | { id: string; createdAt: Date };
   private receipt: undefined | Receipt;
   private started = 0;
-  constructor(private identity: Identity) {}
+  constructor(private identity: Identity, private preReserved=false) {}
 
   async begin() {
     await usageRepository.begin(this.identity);
   }
 
-  async start(number: number,plan:import('../controls/budget').Plan) {
+  async start(number: number,plan:import('../controls/budget').Plan,reservationHeld=false) {
     this.receipt = undefined;
-    this.attempt = await usageRepository.start(this.identity.id, this.identity.provider, number,plan);
+    this.attempt = reservationHeld
+      ? await usageRepository.startReserved(this.identity.id, this.identity.provider, number)
+      : await usageRepository.start(this.identity.id, this.identity.provider, number,plan);
+    this.preReserved=false;
     this.started = performance.now();
   }
 
@@ -54,7 +57,12 @@ export class Tracker {
     const request = { durationMs, errorCode: errorCode ?? null, completedAt,
       status: !this.attempt && !this.costs.length ? 'rejected' : state };
     if (!this.attempt) {
-      await usageRepository.finish(id, request);
+      if(this.preReserved) {
+        await usageRepository.finishUnattempted(id,request);
+        this.preReserved=false;
+      } else {
+        await usageRepository.finish(id, request);
+      }
       return null;
     }
     const { actualModel, responseId, usage, unsupported } = this.receipt ?? {};
@@ -67,6 +75,22 @@ export class Tracker {
     this.attempt = undefined;
     this.costs.push(cost?.costUsd);
     return combinedCost(this.costs);
+  }
+
+  async finishAttempt(durationMs: number) {
+    if (!this.attempt) return;
+    const { provider, model } = this.identity;
+    const { actualModel, responseId, usage, unsupported } = this.receipt ?? {};
+    const elapsed = Math.round(performance.now() - this.started);
+    const p = usage && !unsupported ? await effectivePrice(provider, actualModel ?? model!, this.attempt.createdAt) : null;
+    const cost = estimate(p, usage);
+    await usageRepository.finishAttempt(this.attempt.id, {
+      status:'success', completedAt:new Date(), durationMs:elapsed,
+      responseId:responseId ?? null, actualModel:actualModel ?? null, ...usage, ...cost,
+      pricingVersion:p?.version ?? null, snapshot:p ? JSON.parse(JSON.stringify(p)) : undefined,
+    });
+    this.attempt = undefined;
+    this.costs.push(cost?.costUsd);
   }
 }
 

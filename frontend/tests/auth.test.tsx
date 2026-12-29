@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { AppRoutes } from '../src/AppRoutes'
@@ -151,7 +151,13 @@ test('a stale session read cannot restore a logged-out user', async () => {
     .mockResolvedValueOnce(reply(200, { status: 'success' }))
   open('/dashboard')
   const button = await screen.findByText('Logout')
-  fireEvent.focus(window)
+  // The dashboard can render before AuthProvider installs its focus listener.
+  // Start logout only once the second session read is actually in flight.
+  await waitFor(() => {
+    if (api.mock.calls.length === 1) fireEvent.focus(window)
+    expect(api).toHaveBeenCalledTimes(2)
+    expect(api.mock.calls[1]![0]).toEqual(api.mock.calls[0]![0])
+  })
   fireEvent.click(button)
   await screen.findByText('Welcome back')
   await act(async () => { pending.resolve(reply(200, success)) })

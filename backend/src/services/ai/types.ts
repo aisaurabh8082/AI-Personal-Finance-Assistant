@@ -1,11 +1,15 @@
+export type ProviderInputItem = ProviderMessage | Record<string, unknown>;
 export interface AIRequest {
   userId: string;
   feature: string;
-  input: string;
+  input: string | ProviderInputItem[];
   instructions?: string;
   maxOutputTokens?: number;
   requestId?: string;
+  reservationScope?: string;
 }
+export interface ProviderMessage { role: 'user' | 'assistant'; content: string }
+export interface ProviderToolCall { callId: string; name: string; arguments: string }
 
 export interface AIUsage {
   cachedInputTokens?: number;
@@ -23,6 +27,8 @@ export interface AIResponse {
   status: 'completed';
   usage?: AIUsage;
   durationMs: number;
+  toolCalls?: ProviderToolCall[];
+  providerItems?: unknown[];
 }
 
 export interface ProviderRequest {
@@ -31,11 +37,12 @@ export interface ProviderRequest {
   format?: { name: string; schema: import('zod').ZodObject };
   model: string;
   instructions?: string;
-  input: string;
+  input: string | ProviderInputItem[];
   maxOutputTokens: number;
+  tools?: Array<{ type: 'function'; name: string; description: string; parameters: Record<string, unknown>; strict: boolean }>;
 }
 
 export interface AIProvider {
   readonly name: string;
-  generate(request: ProviderRequest, signal?: AbortSignal): Promise<Pick<AIResponse, 'text' | 'usage'>>;
+  generate(request: ProviderRequest, signal?: AbortSignal): Promise<Pick<AIResponse, 'text' | 'usage' | 'toolCalls' | 'providerItems'>>;
 }

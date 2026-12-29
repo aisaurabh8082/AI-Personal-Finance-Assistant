@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { Prisma } from '../../../generated/prisma/client';
 import { prisma } from '../../../config/prisma';
 import { config } from '../../../config/env';
-import { AIError } from '../errors';
+import { AIError, type AIErrorCode } from '../errors';
+import { createHttpError } from '../../../middleware/error-handler';
 
 export type Tx = Prisma.TransactionClient;
 export const D = Prisma.Decimal.clone({precision:60});
@@ -71,23 +72,45 @@ export function boundaries(now:Date) {
   return {day,month};
 }
 
+export async function admitWithinTransaction(
+  tx:Tx,
+  userId:string,
+  rates:{perMinute:number;perDay:number},
+  codes:{minute:AIErrorCode;day:AIErrorCode},
+  requireChatConsent=false,
+) {
+  const users=await tx.$queryRaw<{id:string}[]>`SELECT id FROM users WHERE id=${userId}::uuid FOR UPDATE`;
+  if(!users.length)throw createHttpError('Authentication required',401);
+  if(requireChatConsent){
+    const preference=await tx.aIPreference.findUnique({where:{userId},select:{chatConsentAt:true}});
+    if(!preference?.chatConsentAt)throw new AIError('AI_CHAT_CONSENT_REQUIRED');
+  }
+  const pref=await preferences(tx,userId);
+  const now=new Date();
+  const {day}=boundaries(now);
+  for(const [window,limit,nextReset,code] of [
+    ['minute',rates.perMinute,new Date(+now+60000),codes.minute],
+    ['day',rates.perDay,new Date(+day+86400000),codes.day],
+  ] as const){
+    const where={userId_window:{userId,window}};
+    const row=await tx.aIRate.findUnique({where});
+    const reset=row && row.reset>now ? row.reset : nextReset;
+    const count=row && row.reset>now ? row.count+1 : 1;
+    if(count>limit) throw new AIError(code,undefined,false,Math.ceil((+reset-+now)/1000));
+    await tx.aIRate.upsert({where,create:{userId,window,count,reset},update:{count,reset}});
+  }
+  return pref;
+}
+
 export async function admit(userId:string) {
-  return prisma.$transaction(async tx=>{
-    const pref=await preferences(tx,userId);
-    const now=new Date();
-    const {day}=boundaries(now);
-    for(const [window,limit,nextReset,code] of [
-      ['minute',config.insights.perMinute,new Date(+now+60000),'AI_INSIGHTS_MINUTE_LIMIT'],
-      ['day',config.insights.perDay,new Date(+day+86400000),'AI_INSIGHTS_DAY_LIMIT'],
-    ] as const){
-      const where={userId_window:{userId,window}};
-      const row=await tx.aIRate.findUnique({where});
-      const reset=row && row.reset>now ? row.reset : nextReset;
-      const count=row && row.reset>now ? row.count+1 : 1;
-      if(count>limit) throw new AIError(code,undefined,false,Math.ceil((+reset-+now)/1000));
-      await tx.aIRate.upsert({where,create:{userId,window,count,reset},update:{count,reset}});
-    }
-    return pref;
-  });
+  return prisma.$transaction(tx=>admitWithinTransaction(tx,userId,config.insights,{
+    minute:'AI_INSIGHTS_MINUTE_LIMIT',day:'AI_INSIGHTS_DAY_LIMIT',
+  }));
+}
+
+export async function admitChatWithinTransaction(tx:Tx,userId:string) {
+  return admitWithinTransaction(tx,userId,config.chat,{
+    minute:'AI_CHAT_MINUTE_LIMIT',day:'AI_CHAT_DAY_LIMIT',
+  },true);
 }
 

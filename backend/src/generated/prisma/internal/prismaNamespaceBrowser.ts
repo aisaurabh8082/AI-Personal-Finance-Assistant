@@ -52,6 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  ChatConversation: 'ChatConversation',
+  ChatMessage: 'ChatMessage',
   Category: 'Category',
   Transaction: 'Transaction',
   MonthlyBudget: 'MonthlyBudget',
@@ -101,6 +103,32 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ChatConversationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  lastMessageAt: 'lastMessageAt'
+} as const
+
+export type ChatConversationScalarFieldEnum = (typeof ChatConversationScalarFieldEnum)[keyof typeof ChatConversationScalarFieldEnum]
+
+
+export const ChatMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  role: 'role',
+  content: 'content',
+  status: 'status',
+  sequence: 'sequence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
 export const CategoryScalarFieldEnum = {
@@ -251,7 +279,10 @@ export const AIRequestRecordScalarFieldEnum = {
   durationMs: 'durationMs',
   createdAt: 'createdAt',
   completedAt: 'completedAt',
-  cacheHit: 'cacheHit'
+  cacheHit: 'cacheHit',
+  chatConversationId: 'chatConversationId',
+  chatMessageId: 'chatMessageId',
+  inputHash: 'inputHash'
 } as const
 
 export type AIRequestRecordScalarFieldEnum = (typeof AIRequestRecordScalarFieldEnum)[keyof typeof AIRequestRecordScalarFieldEnum]
@@ -309,7 +340,8 @@ export type AIPriceScalarFieldEnum = (typeof AIPriceScalarFieldEnum)[keyof typeo
 export const AIPreferenceScalarFieldEnum = {
   userId: 'userId',
   revision: 'revision',
-  settings: 'settings'
+  settings: 'settings',
+  chatConsentAt: 'chatConsentAt'
 } as const
 
 export type AIPreferenceScalarFieldEnum = (typeof AIPreferenceScalarFieldEnum)[keyof typeof AIPreferenceScalarFieldEnum]

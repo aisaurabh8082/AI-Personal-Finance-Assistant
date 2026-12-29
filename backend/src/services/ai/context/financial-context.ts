@@ -23,7 +23,7 @@ function validate(userId: string, input: unknown, options: ContextOptions) {
 }
 
 export async function buildFinancialContext(userId: string, input: z.input<typeof analyticsQuerySchema>,
-  options: ContextOptions = {}): Promise<FinancialContext> {
+  options: ContextOptions = {}, chatLabel?: (name:string) => string | undefined): Promise<FinancialContext> {
   const { query, range, limits } = validate(userId, input, options);
   const unavailableSections: Unavailable[] = [];
   async function optional<T>(section: Unavailable, load: () => Promise<T>) {
@@ -56,7 +56,9 @@ export async function buildFinancialContext(userId: string, input: z.input<typeo
       return aliases.get(id)!;
     }
     const data = advanced?.analytics;
-    const topCategories = categories?.map(row => ({ ...row, category: alias(row.categoryId) })) ?? null;
+    const topCategories = categories?.map(row => ({
+      ...row, ...(chatLabel && { label: chatLabel(row.name) }), category: alias(row.categoryId),
+    })) ?? null;
     const categoryBudgets = categoryRows?.map(row => ({ ...row, category: alias(row.categoryId) })) ?? null;
     const recurringExpenses = data?.recurringExpenses.sort((a,b) =>
       b.occurrenceCount - a.occurrenceCount || new Decimal(b.estimatedMonthlyCost).cmp(a.estimatedMonthlyCost)
